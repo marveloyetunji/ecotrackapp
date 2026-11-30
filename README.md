@@ -211,8 +211,8 @@ Details and known gaps: [docs/SECURITY.md](docs/SECURITY.md).
 **Prerequisites:** Node.js 18 or later, and a free [Supabase](https://supabase.com) account. A CARTO basemap key and a BigDataCloud key are optional.
 
 ```bash
-git clone https://github.com/<your-username>/<your-repo>.git
-cd <your-repo>
+git clone https://github.com/<marveloyetunji>/<ecotrackapp>.git
+cd <ecotrackapp>
 npm install
 ```
 
