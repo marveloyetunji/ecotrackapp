@@ -6,7 +6,7 @@ Residents report uncollected waste with a photo and an exact map position. An ad
 
 **Live app:** https://ecotrack-waste.vercel.app
 
-Final-year project · [Your Name] · [Department], [Institution] · [Year] · Supervisor: [Supervisor]
+Final-year project · Oyetunji Marvelous Feranmi · Computer Science department, Ladoke Akintola University of Technology · 2026 · Supervisor: Prof. Olabiyisi
 
 ## Contents
 
