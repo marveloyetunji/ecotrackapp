@@ -27,7 +27,16 @@ Final-year project · Oyetunji Marvelous Feranmi · Computer Science department,
 15. [Future work](#future-work)
 16. [Credits](#credits)
 
-<!-- screenshots -->
+## Screenshots
+
+| Admin Dashboard | Admin Map | Collector Jobs | Login |
+|---|---|---|---|
+| <img src="docs/screenshots/Admin dashboard.jpg" width="170" alt="Admin Dashboard"> | <img src="docs/screenshots/Admin map.jpg" width="170" alt="Admin Map"> | <img src="docs/screenshots/Collector jobs.jpg" width="170" alt="Collector Jobs"> | <img src="docs/screenshots/Login.jpg" width="170" alt="Login"> |
+
+| Profile | Report Flow | Report Sheet | Resident Home |
+|---|---|---|---|
+| <img src="docs/screenshots/Profile.jpg" width="170" alt="Profile"> | <img src="docs/screenshots/Report flow.jpg" width="170" alt="Report Flow"> | <img src="docs/screenshots/Report sheet.jpg" width="170" alt="Report Sheet"> | <img src="docs/screenshots/Resident home.jpg" width="170" alt="Resident Home"> |
+
 
 ## The problem
 
