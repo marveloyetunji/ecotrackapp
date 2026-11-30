@@ -82,4 +82,4 @@ Fill in the **Result** column as you test: Pass, Fail, or the bug you found.
 
 | Device | Android version | Browser | Date |
 |---|---|---|---|
-| | | | |
+|Samsung Galaxy A05 | Android Version 15| Chrome and Samsung Browser | 30th of November 2026|
