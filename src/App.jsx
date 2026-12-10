@@ -40,12 +40,26 @@ export default function App() {
   })
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => { setSession(data.session); setReady(true) })
+    let alive = true
+    const stored = () => {
+      try { return Object.keys(localStorage).some((k) => k.startsWith('sb-') && k.endsWith('-auth-token')) } catch (e) { return false }
+    }
+    ;(async () => {
+      let { data } = await supabase.auth.getSession()
+      // a slow or missing network must not look like a logout
+      for (let i = 0; alive && !data.session && stored() && i < 8; i++) {
+        await new Promise((r) => setTimeout(r, 2500))
+        ;({ data } = await supabase.auth.getSession())
+      }
+      if (!alive) return
+      setSession(data.session)
+      setReady(true)
+    })()
     const { data: sub } = supabase.auth.onAuthStateChange((e, s) => {
       if (e === 'PASSWORD_RECOVERY') setRecovering(true)
       setSession(s)
     })
-    return () => sub.subscription.unsubscribe()
+    return () => { alive = false; sub.subscription.unsubscribe() }
   }, [])
 
   useEffect(() => {
@@ -88,7 +102,7 @@ export default function App() {
           {role === 'citizen' && tab === 'schedule' && <Schedule />}
           {role === 'citizen' && tab === 'nearby' && <NearbyMap />}
           {role === 'citizen' && tab === 'report' && (
-            <ReportForm onDone={() => setTab('history')} onBack={() => setTab('home')} />
+            <ReportForm onDone={() => setTab('history')} onBack={() => setTab('home')} uid={session.user.id} />
           )}
           {role === 'collector' && tab === 'home' && <Collector name={profile.name} />}
           {role === 'admin' && tab === 'home' && <Admin />}

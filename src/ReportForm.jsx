@@ -5,6 +5,8 @@ import { compressImage } from './compressImage'
 import { todayStr, SLOTS, fmtDate } from './schedule'
 import { getAddress, geoMessage } from './address'
 import LocationPicker from './LocationPicker'
+import CameraCapture, { canLive } from './CameraCapture'
+import { loadDraft, saveDraft, clearDraft } from './draft'
 
 const TYPES = [
   ['Household', Home], ['Plastic', Package], ['Glass', Wine], ['Paper', FileText], ['Organic', Leaf],
@@ -60,27 +62,36 @@ function accuracyText(acc, manual) {
   return { text: `Weak signal, about ${n} m. Move the pin to the exact spot, or try again outside.`, tone: 'text-red-600' }
 }
 
-export default function ReportForm({ onDone, onBack }) {
-  const [step, setStep] = useState(0)
-  const [loc, setLoc] = useState(null)
-  const [acc, setAcc] = useState(null)
-  const [gpsAcc, setGpsAcc] = useState(null)
-  const [manual, setManual] = useState(false)
-  const [address, setAddress] = useState('')
-  const [precise, setPrecise] = useState(true)
+export default function ReportForm({ onDone, onBack, uid }) {
+  const [d] = useState(() => loadDraft(uid) || {})
+  const [step, setStep] = useState(d.hadPhoto ? 0 : (d.step || 0))
+  const [loc, setLoc] = useState(d.loc || null)
+  const [acc, setAcc] = useState(d.acc ?? null)
+  const [gpsAcc, setGpsAcc] = useState(d.gpsAcc ?? null)
+  const [manual, setManual] = useState(!!d.manual)
+  const [address, setAddress] = useState(d.address || '')
+  const [precise, setPrecise] = useState(d.precise !== false)
   const [finding, setFinding] = useState(false)
-  const [landmark, setLandmark] = useState('')
-  const [type, setType] = useState(TYPES[0][0])
-  const [quantity, setQuantity] = useState('')
-  const [desc, setDesc] = useState('')
-  const [date, setDate] = useState('')
-  const [slot, setSlot] = useState('')
+  const [landmark, setLandmark] = useState(d.landmark || '')
+  const [type, setType] = useState(d.type || TYPES[0][0])
+  const [quantity, setQuantity] = useState(d.quantity || '')
+  const [desc, setDesc] = useState(d.desc || '')
+  const [date, setDate] = useState(d.date || '')
+  const [slot, setSlot] = useState(d.slot || '')
   const [photo, setPhoto] = useState(null)
   const [msg, setMsg] = useState('')
   const [locating, setLocating] = useState(false)
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState(false)
+  const [shoot, setShoot] = useState(false)
   const preview = useMemo(() => (photo ? URL.createObjectURL(photo) : null), [photo])
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview) }, [preview])
+  useEffect(() => {
+    const dirty = step > 0 || loc || landmark || quantity || desc || date || photo || type !== TYPES[0][0]
+    if (!done && dirty) {
+      saveDraft(uid, { step, loc, acc, gpsAcc, manual, address, precise, landmark, type, quantity, desc, date, slot, hadPhoto: !!photo })
+    }
+  }, [uid, done, step, loc, acc, gpsAcc, manual, address, precise, landmark, type, quantity, desc, date, slot, photo])
   const watch = useRef({ id: null, timer: null })
   const addrReq = useRef(0)
   const redirect = useRef(null)
@@ -190,6 +201,7 @@ export default function ReportForm({ onDone, onBack }) {
       if (error) throw error
       setBusy(false)
       setDone(true)
+      clearDraft()
       if (navigator.vibrate) navigator.vibrate([60, 40, 60])
       redirect.current = setTimeout(onDone, 2500)
     } catch (err) {
@@ -214,17 +226,23 @@ export default function ReportForm({ onDone, onBack }) {
   }
 
   const a = accuracyText(acc, manual)
-  const back = step > 0 ? () => goTo(step - 1) : onBack || null
+  const back = step > 0 ? () => goTo(step - 1) : onBack ? () => { clearDraft(); onBack() } : null
 
   return (
     <div className="max-w-md mx-auto space-y-5">
       <Progress step={step} onBack={back} />
+      {d.hadPhoto && !photo && step === 0 && (
+        <p role="status" className="rounded-xl bg-amber-50 text-amber-800 text-sm px-3 py-2">
+          Your progress was kept, but the photo was lost. Take it again below.
+        </p>
+      )}
+      {shoot && <CameraCapture onCapture={(f) => { setPhoto(f); setShoot(false) }} onClose={() => setShoot(false)} />}
 
       {step === 0 && (
         <>
           <Heading title="What did you find?" text="Add a photo and choose the kind of waste." />
 
-          <label className="block rounded-2xl border-2 border-dashed border-green-700/40 bg-green-50 overflow-hidden cursor-pointer">
+          <label onClick={(e) => { if (canLive()) { e.preventDefault(); setShoot(true) } }} className="block rounded-2xl border-2 border-dashed border-green-700/40 bg-green-50 overflow-hidden cursor-pointer">
             {preview ? (
               <div className="relative">
                 <img src={preview} alt="Waste preview" className="w-full h-56 object-cover" />
