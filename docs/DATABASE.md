@@ -64,9 +64,9 @@ erDiagram
 |---|---|
 | Owner | `id`, `user_id` (defaults to the signed-in user, deleted with them) |
 | Waste | `waste_type`, `quantity` (up to 40 characters), `description`, `priority` (`normal` or `urgent`) |
-| Place | `lat`, `lng`, `address` |
+| Place | `lat`, `lng`, `address`, `gps_accuracy` (metres, from the best GPS reading), `pin_moved` |
 | Photos | `photo_url`, `proof_url` |
-| Workflow | `status`, `assigned_to` (cleared if the collector is deleted), `rating` (1 to 5) |
+| Workflow | `status`, `assigned_to` (cleared if the collector is deleted), `rating` (1 to 5), `rating_comment` (up to 300 characters) |
 | Reasons | `rejection_reason`, `cancel_reason`, `decline_reason`, `declined_by` |
 | Scheduling | `preferred_date`, `preferred_slot` (`morning`, `afternoon` or `evening`) |
 | Timestamps | `created_at`, `approved_at`, `rejected_at`, `cancelled_at`, `assigned_at`, `accepted_at`, `declined_at`, `started_at`, `collected_at` |
@@ -94,7 +94,7 @@ erDiagram
 | Function | Purpose |
 |---|---|
 | `cancel_report(id, reason)` | Resident cancels while the report is received or approved |
-| `rate_report(id, rating)` | Resident rates a collected report, once |
+| `rate_report(id, rating, comment)` | Resident rates a collected report once, with an optional comment |
 | `reschedule_report(id, date, slot)` | Resident changes the preferred date |
 | `accept_job(id)`, `decline_job(id, reason)` | Collector responds to an assignment |
 | `count_nearby_reports(lat, lng, meters)` | Duplicate check, returns a count |
@@ -130,9 +130,9 @@ Bucket `waste-photos`, public for reading. A signed-in user can upload and delet
 
 ## Applying the scripts
 
-Run `supabase/01_schema.sql` to `05_accept_decline.sql` in order on a new project.
+Run `supabase/01_schema.sql` to `06_reassign_feedback_hardening.sql` in order on a new project.
 
-**Changes since script 05:** the `profiles.avatar_url` column, the admin's ability to move an in-progress job back to `assigned`, and the `notify_reassigned` trigger.
+**Script 06** adds profile photos, reassignment of started jobs, rating comments, GPS accuracy fields, and removes function access from signed-out users.
 
 ## Deleting accounts
 

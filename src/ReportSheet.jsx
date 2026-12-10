@@ -111,6 +111,7 @@ export default function ReportSheet({ r, collectors, who, onClose, reload }) {
             <Info label="Reported">{ago(r.created_at)}</Info>
             <Info label="Collector">{col}</Info>
             <Info label="Rating">{r.rating ? `${r.rating} of 5` : ''}</Info>
+            <Info label="Comment">{r.rating_comment}</Info>
           </div>
 
           {r.status === 'rejected' && <p className="text-sm text-red-700">Rejected: {r.rejection_reason}</p>}

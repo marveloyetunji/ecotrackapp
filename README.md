@@ -225,7 +225,7 @@ cd <ecotrackapp>
 npm install
 ```
 
-**1. Create the database.** In a new Supabase project, open SQL Editor and run the files in `supabase/` in order, from `01_schema.sql` to `05_accept_decline.sql`. See [supabase/README.md](supabase/README.md).
+**1. Create the database.** In a new Supabase project, open SQL Editor and run the files in `supabase/` in order, from `01_schema.sql` to `06_reassign_feedback_hardening.sql`. See [supabase/README.md](supabase/README.md).
 
 **2. Point the app at your project.** Replace the project URL in `src/supabaseClient.js`, then create a `.env` file:
 

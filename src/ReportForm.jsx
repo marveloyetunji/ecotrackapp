@@ -64,6 +64,7 @@ export default function ReportForm({ onDone, onBack }) {
   const [step, setStep] = useState(0)
   const [loc, setLoc] = useState(null)
   const [acc, setAcc] = useState(null)
+  const [gpsAcc, setGpsAcc] = useState(null)
   const [manual, setManual] = useState(false)
   const [address, setAddress] = useState('')
   const [precise, setPrecise] = useState(true)
@@ -119,6 +120,7 @@ export default function ReportForm({ onDone, onBack }) {
           best = c
           setLoc({ lat: c.lat, lng: c.lng })
           setAcc(c.acc)
+          setGpsAcc(c.acc)
         }
         if (c.acc <= 15) finish()
       },
@@ -183,6 +185,7 @@ export default function ReportForm({ onDone, onBack }) {
         waste_type: type, description: desc.trim(),
         quantity: quantity.trim() || null,
         preferred_date: date || null, preferred_slot: date ? (slot || null) : null,
+        gps_accuracy: gpsAcc != null ? Math.round(gpsAcc * 10) / 10 : null, pin_moved: manual,
       })
       if (error) throw error
       setBusy(false)

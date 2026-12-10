@@ -27,8 +27,10 @@ Fill in the **Result** column as you test: Pass, Fail, or the bug you found.
 | RES-05 | Cancel a received report | Reason required, report moves to Closed | |
 | RES-06 | Try to cancel after assignment | The button is gone and the database refuses | |
 | RES-07 | Rate a completed report | Stars accepted once, second rating refused | |
+| RES-10 | Add a comment to a rating | The comment shows to the resident, in the admin report sheet and in the admin notification | |
 | RES-08 | Open Nearby | Pins shown with no photos, names or addresses | |
 | RES-09 | Change a preferred date | Saved, and shown to admin and collector | |
+| RES-11 | Submit a report, then check the database | `gps_accuracy` holds the reading in metres, and `pin_moved` is true only if the pin was moved | |
 
 ## Admin
 
@@ -76,7 +78,7 @@ Fill in the **Result** column as you test: Pass, Fail, or the bug you found.
 | UX-01 | Install from Chrome | Opens full screen with the EcoTrack icon | |
 | UX-02 | Use a 360 px wide phone | Nothing overlaps or is cut off | |
 | UX-03 | Turn on reduced motion | Animations are replaced by simple states | |
-| UX-04 | Turn off the network and open a list | An error with Try again appears | |
+| UX-04 | Turn off the network, then open Reports or Jobs as admin or collector | An error with Try again appears | |
 
 ## Devices tested
 

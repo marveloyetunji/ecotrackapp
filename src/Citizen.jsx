@@ -8,6 +8,7 @@ import HomeMap from './HomeMap'
 import Impact from './Impact'
 import Community from './Community'
 import BeforeAfter from './BeforeAfter'
+import RatingBox from './RatingBox'
 import { Skeleton, Empty } from './Skeleton'
 import { isUrgent, isOverdue } from './priority'
 import { buzz } from './haptic'
@@ -94,18 +95,7 @@ function ReportCard({ r, full, reload }) {
             {r.status === 'cancelled' && <p className="text-xs text-gray-600">Cancelled: {r.cancel_reason}</p>}
             {r.status === 'collected' && <BeforeAfter r={r} />}
             {!['rejected', 'cancelled'].includes(r.status) && <Timeline r={r} />}
-            {r.status === 'collected' && (
-              r.rating
-                ? <p className="text-xs text-gray-600">Your rating: <b>{r.rating} of 5</b></p>
-                : <div className="flex flex-wrap items-center">
-                    <span className="w-full text-xs text-muted">Rate this service</span>
-                    {[1, 2, 3, 4, 5].map((n) => (
-                      <button key={n} onClick={() => rate(n)} aria-label={`${n} stars`} className="text-amber-600 p-3">
-                        <Star size={20} />
-                      </button>
-                    ))}
-                  </div>
-            )}
+            {r.status === 'collected' && <RatingBox r={r} onDone={reload} />}
           </>
         )}
 
