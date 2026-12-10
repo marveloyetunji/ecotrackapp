@@ -5,6 +5,7 @@ import { compressImage } from './compressImage'
 import { todayStr, SLOTS, fmtDate } from './schedule'
 import { getAddress, geoMessage } from './address'
 import LocationPicker from './LocationPicker'
+import { ask } from './Confirm'
 import CameraCapture, { canLive } from './CameraCapture'
 import { loadDraft, saveDraft, clearDraft } from './draft'
 
@@ -155,6 +156,11 @@ export default function ReportForm({ onDone, onBack, uid }) {
 
   const goTo = (n) => { setStep(n); setMsg(''); document.getElementById('app-main')?.scrollTo(0, 0) }
 
+  const autoTried = useRef(false)
+  useEffect(() => {
+    if (step === 1 && !loc && !autoTried.current) { autoTried.current = true; locate() }
+  }, [step])
+
   const fromPlace = () => {
     if (!loc) return setMsg('Tap "Use my location" first.')
     if (finding) return setMsg('Still finding the address. Wait a moment.')
@@ -178,7 +184,7 @@ export default function ReportForm({ onDone, onBack, uid }) {
       const { data: near } = await supabase.rpc('count_nearby_reports', {
         p_lat: loc.lat, p_lng: loc.lng, p_meters: 50,
       })
-      if (near > 0 && !window.confirm('A similar open report already exists within 50 m of this spot. Submit anyway?')) {
+      if (near > 0 && !(await ask({ title: 'Similar report nearby', text: 'An open report already exists within 50 m of this spot. Submit yours anyway?', confirm: 'Submit anyway' }))) {
         setBusy(false); return
       }
       let photo_url = null

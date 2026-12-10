@@ -9,6 +9,7 @@ import { isUrgent, isOverdue } from './priority'
 import { fmtPref } from './schedule'
 import { ago } from './time'
 import { buzz } from './haptic'
+import { ask } from './Confirm'
 
 function Info({ label, children }) {
   if (!children) return null
@@ -45,9 +46,9 @@ export default function ReportSheet({ r, collectors, who, onClose, reload }) {
     else { buzz(); setRejecting(false); setReason(''); reload() }
   }
 
-  const assign = (id) =>
+  const assign = async (id) =>
     {
-    if (r.status === 'in_progress' && !window.confirm('This collector has already started. Move the job to another collector?')) return
+    if (r.status === 'in_progress' && !(await ask({ title: 'Move this job?', text: 'This collector has already started it. The job goes to the collector you chose, who must accept it again.', confirm: 'Move job', danger: true }))) return
     return update(id ? { assigned_to: id, status: 'assigned' } : { assigned_to: null, status: 'approved' })
   }
 

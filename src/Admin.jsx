@@ -139,7 +139,7 @@ export default function Admin() {
 
   return (
     <div className="max-w-md lg:max-w-3xl mx-auto">
-      <div className="-mx-4 -mt-4 bg-forest text-white px-4 pt-3 pb-5">
+      <div className="-mx-4 -mt-4 bg-forest hero-contours text-white px-4 pt-3 pb-5">
         <h1 className="text-[24px] leading-tight font-extrabold">Dashboard</h1>
         <p className="text-sm text-white/80 min-h-[20px]">{sub}</p>
         <div className="mt-4 grid grid-cols-3 rounded-2xl bg-white/10 divide-x divide-white/15 text-center">

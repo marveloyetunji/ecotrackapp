@@ -4,6 +4,8 @@ import { supabase } from './supabaseClient'
 import Auth from './Auth'
 import ResetPassword from './ResetPassword'
 import Toaster from './Toaster'
+import { ConfirmHost } from './Confirm'
+import OfflineBanner from './OfflineBanner'
 import InstallBanner from './InstallBanner'
 import { Splash } from './Skeleton'
 import Logo from './Logo'
@@ -93,6 +95,8 @@ export default function App() {
       </header>
 
       <Toaster role={role} />
+      <ConfirmHost />
+      <OfflineBanner />
       <InstallBanner />
 
       <main id="app-main" ref={mainRef} className="app-main">

@@ -133,3 +133,16 @@ input, select, textarea { font-size: 16px !important; }
 }
 
 .cluster { width: 42px; height: 42px; border-radius: 50%; background: var(--color-forest); color: #fff; border: 3px solid #fff; box-shadow: 0 1px 6px rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; }
+
+/* design v4 */
+.hero-contours {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-170 -150 340 300'%3E%3Cg fill='none' stroke='white' stroke-opacity='.11' stroke-width='1.2'%3E%3Cpath d='M40 -107C94 -89 124 -17 96 43C68 103 -14 127 -76 97C-138 67 -140 -1 -102 -43C-64 -85 -14 -125 40 -107Z'/%3E%3Cpath transform='rotate(8) scale(.82)' d='M40 -107C94 -89 124 -17 96 43C68 103 -14 127 -76 97C-138 67 -140 -1 -102 -43C-64 -85 -14 -125 40 -107Z'/%3E%3Cpath transform='rotate(-6) scale(.64)' d='M40 -107C94 -89 124 -17 96 43C68 103 -14 127 -76 97C-138 67 -140 -1 -102 -43C-64 -85 -14 -125 40 -107Z'/%3E%3Cpath transform='rotate(10) scale(.47)' d='M40 -107C94 -89 124 -17 96 43C68 103 -14 127 -76 97C-138 67 -140 -1 -102 -43C-64 -85 -14 -125 40 -107Z'/%3E%3Cpath transform='rotate(-8) scale(.32)' d='M40 -107C94 -89 124 -17 96 43C68 103 -14 127 -76 97C-138 67 -140 -1 -102 -43C-64 -85 -14 -125 40 -107Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right -48px center; background-size: auto 170%;
+}
+.rise { animation: rise .38s cubic-bezier(.2, .7, .2, 1) backwards; }
+.card-press { transition: transform .12s ease; }
+.card-press:active { transform: scale(.985); }
+.skel { background: linear-gradient(90deg, #E8EEE9 25%, #F5F8F5 50%, #E8EEE9 75%); background-size: 200% 100%; animation: shimmer 1.3s linear infinite; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .rise, .skel { animation: none; } }
