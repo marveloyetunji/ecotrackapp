@@ -1,13 +1,15 @@
 import { useState } from 'react'
+import { FileText, CheckCircle2, Clock, Star } from 'lucide-react'
 
-const COLORS = ['#118542', '#0d9488', '#2563eb', '#d97706', '#7c3aed', '#dc2626', '#64748b', '#84cc16', '#db2777']
+const COLORS = ['#0B6B34', '#2DA562', '#5BC389', '#F5B335', '#3B82F6', '#0D9488', '#7C3AED', '#DC2626', '#64748B']
 const fmt = (d) => d.toLocaleDateString('en', { day: 'numeric', month: 'short' })
 
-function Tile({ label, value }) {
+function Tile({ icon: Icon, label, value }) {
   return (
-    <div className="bg-green-50 rounded-lg p-2 text-center">
-      <p className="text-xl font-bold text-gray-900">{value}</p>
-      <p className="text-[10px] text-gray-600">{label}</p>
+    <div className="bg-white border border-line rounded-2xl py-3 px-1 text-center">
+      <span className="tile-icon mx-auto"><Icon size={18} /></span>
+      <p className="font-display text-xl font-extrabold text-ink num mt-1.5 leading-none">{value}</p>
+      <p className="text-[11px] text-muted mt-1 leading-tight">{label}</p>
     </div>
   )
 }
@@ -17,7 +19,7 @@ function Donut({ data, total }) {
   return (
     <div className="flex items-center gap-4">
       <div className="relative w-32 h-32 shrink-0">
-        <svg viewBox="0 0 42 42" className="w-full h-full -rotate-90">
+        <svg viewBox="0 0 42 42" className="w-full h-full -rotate-90" role="img" aria-label="Waste by type">
           <circle cx="21" cy="21" r="15.915" fill="none" stroke="#eef2ee" strokeWidth="6" />
           {data.map(([t, n], i) => {
             const p = (n / total) * 100
@@ -30,16 +32,16 @@ function Donut({ data, total }) {
           })}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-xl font-bold">{total}</span>
-          <span className="text-[10px] text-gray-500">reports</span>
+          <span className="font-display text-2xl font-extrabold text-ink num">{total}</span>
+          <span className="text-[10px] text-muted">reports</span>
         </div>
       </div>
-      <div className="flex-1 space-y-1 min-w-0">
+      <div className="flex-1 space-y-1.5 min-w-0">
         {data.map(([t, n], i) => (
           <div key={t} className="flex items-center gap-2 text-xs">
             <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: COLORS[i % COLORS.length] }} />
-            <span className="flex-1 truncate">{t}</span>
-            <span className="text-gray-500">{n} · {Math.round((n / total) * 100)}%</span>
+            <span className="flex-1 truncate text-ink">{t}</span>
+            <span className="text-muted num">{Math.round((n / total) * 100)}%</span>
           </div>
         ))}
       </div>
@@ -66,18 +68,18 @@ function Trend({ reports, days }) {
 
   return (
     <div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-24">
-        <polygon points={`${P},${H - P} ${line} ${W - P},${H - P}`} fill="#E3F1E6" />
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-24" role="img" aria-label="Reports over time">
+        <polygon points={`${P},${H - P} ${line} ${W - P},${H - P}`} fill="#DDF1E4" />
         <polyline points={line} fill="none" stroke="#118542" strokeWidth="2" strokeLinejoin="round" />
         {days <= 14 && pts.map((p, i) => <circle key={i} cx={x(i)} cy={y(p.n)} r="2.5" fill="#118542" />)}
-        <text x="2" y="8" fontSize="8" fill="#6b7280">{max}</text>
+        <text x="2" y="8" fontSize="8" fill="#5B6B63">{max}</text>
       </svg>
-      <div className="flex justify-between text-[10px] text-gray-500">
+      <div className="flex justify-between text-[10px] text-muted">
         <span>{fmt(pts[0].d)}</span>
         <span>{fmt(pts[Math.floor(days / 2)].d)}</span>
         <span>{fmt(pts[days - 1].d)}</span>
       </div>
-      <p className="text-xs text-gray-600 mt-1">{sum} new report{sum === 1 ? '' : 's'} in the last {days} days</p>
+      <p className="text-xs text-muted mt-1">{sum} new report{sum === 1 ? '' : 's'} in the last {days} days</p>
     </div>
   )
 }
@@ -99,30 +101,28 @@ export default function Analytics({ reports }) {
   const types = Object.entries(by).sort((a, b) => b[1] - a[1])
 
   return (
-    <div className="bg-white border border-gray-200 rounded-xl p-3 space-y-4">
-      <h2 className="font-semibold text-green-700">Analytics</h2>
-
+    <div className="space-y-3">
       <div className="grid grid-cols-4 gap-2">
-        <Tile label="Reports" value={total} />
-        <Tile label="Collected" value={rate + '%'} />
-        <Tile label="Avg hours" value={avg} />
-        <Tile label={`Rating (${rs.length})`} value={avgR} />
+        <Tile icon={FileText} label="Reports" value={total} />
+        <Tile icon={CheckCircle2} label="Collected" value={rate + '%'} />
+        <Tile icon={Clock} label="Avg hours" value={avg} />
+        <Tile icon={Star} label={`Rating (${rs.length})`} value={avgR} />
       </div>
 
-      <div>
-        <p className="text-sm font-semibold mb-2">Waste by type</p>
+      <div className="bg-white border border-line rounded-2xl p-4">
+        <h2 className="font-display font-bold text-ink mb-3">Waste by type</h2>
         {types.length === 0
-          ? <p className="text-xs text-gray-500">No data yet.</p>
+          ? <p className="text-xs text-muted">No data yet.</p>
           : <Donut data={types} total={total} />}
       </div>
 
-      <div>
-        <div className="flex items-center justify-between mb-1">
-          <p className="text-sm font-semibold">Reports over time</p>
+      <div className="bg-white border border-line rounded-2xl p-4">
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="font-display font-bold text-ink">Reports overview</h2>
           <div className="flex gap-1">
             {[7, 14, 30].map((d) => (
-              <button key={d} onClick={() => setDays(d)}
-                className={`text-xs px-2 py-1 rounded ${days === d ? 'bg-green-700 text-white' : 'bg-gray-100 text-gray-600'}`}>
+              <button key={d} type="button" onClick={() => setDays(d)} aria-pressed={days === d}
+                className={`text-xs font-semibold px-2.5 min-h-[32px] rounded-full ${days === d ? 'bg-green-700 text-white' : 'bg-gray-100 text-muted'}`}>
                 {d}d
               </button>
             ))}

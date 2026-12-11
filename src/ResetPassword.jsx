@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Lock } from 'lucide-react'
+import { Lock, Loader2, AlertCircle } from 'lucide-react'
 import { supabase } from './supabaseClient'
-import Logo from './Logo'
+import AuthHero from './AuthHero'
 
 export default function ResetPassword({ onDone }) {
   const [pw, setPw] = useState('')
@@ -19,24 +19,28 @@ export default function ResetPassword({ onDone }) {
   }
 
   return (
-    <div className="min-h-screen bg-white flex flex-col items-center px-6 pt-16">
-      <Logo size={56} dark />
-      <h1 className="mt-8 text-2xl font-bold text-green-700 text-center">Set a new password</h1>
-      <p className="mt-2 text-sm text-gray-600 text-center max-w-xs">
-        Choose a password you have not used here before.
-      </p>
-      <form onSubmit={submit} className="w-full max-w-sm mt-8 space-y-4">
-        <div className="relative">
-          <Lock size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-          <input className="field !pl-10" type="password" placeholder="New password (min 6 characters)"
-            minLength={6} required value={pw} onChange={(e) => setPw(e.target.value)} />
-        </div>
-        {msg && <p className="text-sm text-red-600">{msg}</p>}
-        <button disabled={busy}
-          className="w-full bg-green-700 text-white rounded-lg py-3 font-semibold disabled:opacity-50">
-          {busy ? 'Saving...' : 'Save password'}
-        </button>
-      </form>
+    <div className="min-h-[100dvh] flex flex-col bg-forest">
+      <AuthHero title="Set a new password" text="Choose a password you have not used here before." />
+      <div className="flex-1 bg-green-50 -mt-7 rounded-t-[28px] relative z-10 px-6 pt-6">
+        <form onSubmit={submit} className="max-w-sm mx-auto space-y-4">
+          <div>
+            <label htmlFor="np" className="block text-[13px] font-semibold text-ink mb-1.5">New password</label>
+            <div className="relative">
+              <Lock size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
+              <input id="np" className="field !pl-11" type="password" placeholder="At least 6 characters"
+                minLength={6} required value={pw} onChange={(e) => setPw(e.target.value)} />
+            </div>
+          </div>
+          {msg && (
+            <div role="alert" className="flex gap-2 rounded-xl px-3 py-2.5 text-sm bg-red-50 text-red-800">
+              <AlertCircle size={16} className="mt-0.5 shrink-0" /><span>{msg}</span>
+            </div>
+          )}
+          <button disabled={busy} className="btn btn-pill btn-primary btn-block">
+            {busy && <Loader2 size={18} className="animate-spin" />}{busy ? 'Saving' : 'Save password'}
+          </button>
+        </form>
+      </div>
     </div>
   )
 }

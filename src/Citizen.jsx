@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react'
-import { Plus, ChevronRight, MapPin, Recycle } from 'lucide-react'
+import { ChevronRight, MapPin, Recycle, Camera, Star, FolderOpen, Clock, CheckCircle2 } from 'lucide-react'
 import { supabase } from './supabaseClient'
 import SectionTabs from './SectionTabs'
 import Track from './Track'
@@ -7,7 +7,8 @@ import HomeMap from './HomeMap'
 import Impact from './Impact'
 import Community from './Community'
 import ResidentSheet from './ResidentSheet'
-import ProgressRing from './ProgressRing'
+import EcoSheet from './EcoSheet'
+import Hero, { greeting } from './Hero'
 import CountUp from './CountUp'
 import Celebrate from './Celebrate'
 import { Badge, RANK } from './residentStatus'
@@ -70,6 +71,7 @@ export default function Citizen({ view = 'home', go, name }) {
   const [err, setErr] = useState('')
   const [sheetId, setSheetId] = useState(null)
   const [celebrate, setCelebrate] = useState(null)
+  const [ecoOpen, setEcoOpen] = useState(false)
 
   const load = useCallback(async () => {
     const { data, error } = await supabase.from('reports').select('*').order('created_at', { ascending: false })
@@ -108,6 +110,7 @@ export default function Citizen({ view = 'home', go, name }) {
   const extras = (
     <>
       {sheet && <ResidentSheet r={sheet} reload={load} onClose={() => setSheetId(null)} />}
+      {ecoOpen && <EcoSheet reports={reports} points={points} li={li} pct={pct} levels={LEVELS} onClose={() => setEcoOpen(false)} />}
       {celebrate !== null && <Celebrate level={LEVELS[celebrate][1]} onClose={() => setCelebrate(null)} />}
     </>
   )
@@ -130,8 +133,6 @@ export default function Citizen({ view = 'home', go, name }) {
     )
   }
 
-  const hr = new Date().getHours()
-  const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening'
   const first = (name || 'there').split(' ')[0]
   const openCount = reports.filter((r) => !isClosed(r)).length
   const active = reports.filter((r) => ['assigned', 'in_progress'].includes(r.status)).length
@@ -142,49 +143,54 @@ export default function Citizen({ view = 'home', go, name }) {
 
   return (
     <div className="-mx-4 -mt-4">
-      <div className="bg-forest hero-contours text-white px-5 pt-3 pb-16">
-        <div className="max-w-md mx-auto">
-          <p className="text-sm text-white/70">{greet}</p>
-          <h1 className="text-[26px] leading-tight font-extrabold">{first}</h1>
-          <p className="text-sm text-white/80 mt-1 min-h-[20px]">{summary}</p>
+      <Hero kind="city" pad="pb-16">
+        <p className="text-sm text-white/70">{greeting()}</p>
+        <h1 className="text-[28px] leading-tight font-extrabold">{first}</h1>
+        <p className="text-sm text-white/80 mt-1 max-w-[15rem] min-h-[20px]">{summary}</p>
+      </Hero>
 
-          <div className="mt-5 flex items-center gap-4 bg-white/10 rounded-2xl p-3">
-            <ProgressRing pct={pct} size={64}>
-              <span className="font-display font-extrabold text-lg"><CountUp value={points} /></span>
-            </ProgressRing>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold">{LEVELS[li][1]} <span className="text-white/60 font-normal">· eco points</span></p>
-              <p className="text-xs text-white/75 mt-1">{next ? `${next[0] - points} points to ${next[1]}` : 'Top level reached'}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-md mx-auto px-4 -mt-10 space-y-5 pb-2">
-        <button type="button" onClick={() => go('report')}
-          className="card-press w-full bg-white rounded-2xl p-4 flex items-center gap-4 text-left lift">
-          <span className="w-12 h-12 rounded-xl bg-green-700 text-white flex items-center justify-center shrink-0"><Plus size={26} /></span>
-          <span className="flex-1">
-            <span className="block font-display font-bold text-gray-900">Report waste</span>
-            <span className="block text-sm text-gray-500">Photo, place, done. About a minute.</span>
+      <div className="max-w-md lg:max-w-2xl mx-auto px-4 -mt-10 space-y-4 pb-2 relative z-10">
+        <button type="button" onClick={() => setEcoOpen(true)}
+          className="card-press w-full text-left rounded-2xl bg-green-100 border border-green-200 p-3.5 flex items-center gap-3.5 lift">
+          <span className="w-12 h-12 rounded-full bg-white border-2 border-green-700 text-green-800 flex items-center justify-center shrink-0">
+            <Star size={22} />
           </span>
-          <ChevronRight size={20} className="text-gray-400" />
+          <span className="flex-1 min-w-0">
+            <span className="block text-xs font-semibold text-green-800">Your eco points</span>
+            <span className="block font-display text-2xl font-extrabold text-ink num leading-tight"><CountUp value={points} /></span>
+            <span className="block h-1.5 rounded-full bg-white/80 mt-1.5 overflow-hidden">
+              <span className="block h-full bg-green-700 rounded-full" style={{ width: pct + '%' }} />
+            </span>
+            <span className="block text-[11px] text-muted mt-1">{next ? `${next[0] - points} points to ${next[1]}` : 'Top level reached'}</span>
+          </span>
+          <ChevronRight size={20} className="text-green-800 shrink-0" />
+        </button>
+
+        <button type="button" onClick={() => go('report')} className="btn btn-primary btn-pill btn-block card-press"
+          style={{ minHeight: 60, fontSize: 18 }}>
+          <Camera size={24} />
+          <span className="flex-1 text-center font-display">Report waste</span>
+          <ChevronRight size={22} />
         </button>
 
         <div className="bg-white border border-line rounded-2xl grid grid-cols-3 divide-x divide-line text-center">
-          {[['Open', openCount], ['In progress', active], ['Completed', collected.length]].map(([label, v]) => (
-            <button key={label} type="button" onClick={() => go('history')} className="card-press py-3 min-h-[64px]">
-              <p className="font-display text-xl font-extrabold text-ink"><CountUp value={v} /></p>
+          {[[FolderOpen, 'Open', openCount], [Clock, 'In progress', active], [CheckCircle2, 'Completed', collected.length]].map(([Icon, label, v]) => (
+            <button key={label} type="button" onClick={() => go('history')} className="card-press py-3 min-h-[76px]">
+              <Icon size={20} className="mx-auto text-green-700" />
+              <p className="font-display text-xl font-extrabold text-ink num mt-0.5"><CountUp value={v} /></p>
               <p className="text-xs text-muted">{label}</p>
             </button>
           ))}
         </div>
 
         <button type="button" onClick={() => go('nearby')}
-          className="card-press w-full bg-white border border-line rounded-2xl px-4 min-h-[56px] flex items-center gap-3 text-left">
-          <span className="w-9 h-9 rounded-full bg-green-100 text-green-800 flex items-center justify-center"><MapPin size={18} /></span>
-          <span className="flex-1 text-sm font-semibold text-ink">Reports near you</span>
-          <ChevronRight size={18} className="text-muted" />
+          className="card-press w-full bg-green-100/60 border border-green-200 rounded-2xl px-4 min-h-[60px] flex items-center gap-3 text-left">
+          <span className="w-9 h-9 rounded-full bg-white text-green-800 flex items-center justify-center"><MapPin size={18} /></span>
+          <span className="flex-1">
+            <span className="block text-sm font-semibold text-ink">Reports near you</span>
+            <span className="block text-xs text-muted">View nearby waste reports</span>
+          </span>
+          <ChevronRight size={18} className="text-green-800" />
         </button>
 
         {err && <p role="alert" className="text-sm text-red-700">{err}</p>}

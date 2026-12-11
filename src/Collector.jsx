@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react'
-import { MapPin, Clock, Recycle } from 'lucide-react'
+import { MapPin, Clock, Recycle, ClipboardList, CheckCircle2, AlertTriangle } from 'lucide-react'
 import { supabase } from './supabaseClient'
 import { distKm, fmtKm } from './geo'
 import { isUrgent, isOverdue } from './priority'
@@ -10,6 +10,8 @@ import JobActions from './JobActions'
 import TaskDetail from './TaskDetail'
 import CollectorMap from './CollectorMap'
 import LocationBanner from './LocationBanner'
+import Hero, { StatRow, greeting } from './Hero'
+import Ring from './Ring'
 import { Skeleton, Empty } from './Skeleton'
 
 const TABS = [['jobs', 'Jobs'], ['map', 'Map'], ['stats', 'Stats']]
@@ -73,6 +75,8 @@ function Stats({ jobs }) {
   const rated = done.filter((j) => j.rating)
   const hrs = done.filter((j) => j.started_at && j.collected_at)
     .map((j) => (new Date(j.collected_at) - new Date(j.started_at)) / 36e5)
+  const overdue = open.filter(isOverdue).length
+  const rate = jobs.length ? Math.round((done.length / jobs.length) * 100) : 0
 
   const day0 = new Date()
   day0.setHours(0, 0, 0, 0)
@@ -90,9 +94,7 @@ function Stats({ jobs }) {
   const max = Math.max(1, ...week.map((w) => w.n))
 
   const tiles = [
-    ['Open now', open.length],
     ['In progress', jobs.filter((j) => j.status === 'in_progress').length],
-    ['Completed, all time', done.length],
     ['Completed this week', weekTotal],
     ['Average time on site', hrs.length ? (hrs.reduce((a, b) => a + b, 0) / hrs.length).toFixed(1) + ' h' : '-'],
     [`Average rating (${rated.length} rated)`, rated.length ? (rated.reduce((a, j) => a + j.rating, 0) / rated.length).toFixed(1) + ' / 5' : '-'],
@@ -100,10 +102,31 @@ function Stats({ jobs }) {
 
   return (
     <div className="space-y-3">
+      <div className="bg-white border border-line rounded-2xl p-4 flex items-center gap-4">
+        <Ring pct={rate} size={104} stroke={10}>
+          <span className="font-display text-2xl font-extrabold text-ink num">{rate}%</span>
+          <span className="text-[10px] text-muted">completion rate</span>
+        </Ring>
+        <ul className="flex-1 space-y-2.5 text-sm">
+          <li className="flex items-center justify-between">
+            <span className="flex items-center gap-2 text-muted"><CheckCircle2 size={16} className="text-green-700" />Completed</span>
+            <b className="num text-ink">{done.length}</b>
+          </li>
+          <li className="flex items-center justify-between">
+            <span className="flex items-center gap-2 text-muted"><Clock size={16} className="text-amber-600" />Pending</span>
+            <b className="num text-ink">{open.length}</b>
+          </li>
+          <li className="flex items-center justify-between">
+            <span className="flex items-center gap-2 text-muted"><AlertTriangle size={16} className="text-red-600" />Overdue</span>
+            <b className="num text-ink">{overdue}</b>
+          </li>
+        </ul>
+      </div>
+
       <div className="bg-white border border-line rounded-2xl grid grid-cols-2">
         {tiles.map(([label, value], i) => (
-          <div key={label} className={`p-4 border-line ${i % 2 === 0 ? 'border-r' : ''} ${i < 4 ? 'border-b' : ''}`}>
-            <p className="font-display text-2xl font-extrabold text-ink">{value}</p>
+          <div key={label} className={`p-4 border-line ${i % 2 === 0 ? 'border-r' : ''} ${i < 2 ? 'border-b' : ''}`}>
+            <p className="font-display text-2xl font-extrabold text-ink num">{value}</p>
             <p className="text-xs text-muted mt-0.5">{label}</p>
           </div>
         ))}
@@ -128,7 +151,7 @@ function Stats({ jobs }) {
   )
 }
 
-export default function Collector() {
+export default function Collector({ name }) {
   const [jobs, setJobs] = useState([])
   const [loaded, setLoaded] = useState(false)
   const [loadErr, setLoadErr] = useState('')
@@ -179,6 +202,8 @@ export default function Collector() {
   const list = view === 'done'
     ? done
     : [...open].sort((a, b) => rank(a) - rank(b) || d(a) - d(b))
+  const inProgress = jobs.filter((j) => j.status === 'in_progress').length
+  const doneToday = done.filter((j) => j.collected_at && new Date(j.collected_at).toDateString() === new Date().toDateString()).length
 
   const sub = !loaded ? ' ' : open.length
     ? `${open.length} open · urgent first, then nearest`
@@ -186,11 +211,18 @@ export default function Collector() {
 
   return (
     <div className="max-w-md lg:max-w-2xl mx-auto">
-      <div className="sticky top-0 z-10 -mx-4 -mt-4 px-4 pt-4 pb-3 bg-page space-y-3">
-        <div>
-          <h1 className="text-[22px] leading-tight font-extrabold text-ink">My jobs</h1>
-          <p className="text-sm text-muted min-h-[20px]">{sub}</p>
-        </div>
+      <Hero kind="route" bleed>
+        <p className="text-sm text-white/70">{greeting()}</p>
+        <h1 className="text-[26px] leading-tight font-extrabold">{(name || 'Collector').split(' ')[0]}</h1>
+        <p className="text-sm text-white/80 mt-1 min-h-[20px] max-w-[15rem]">{sub}</p>
+      </Hero>
+      <StatRow items={[
+        { icon: ClipboardList, label: 'Open', value: open.length },
+        { icon: Clock, label: 'In progress', value: inProgress },
+        { icon: CheckCircle2, label: 'Done today', value: doneToday },
+      ]} />
+
+      <div className="sticky top-0 z-10 -mx-4 px-4 py-3 bg-page">
         <SegTabs label="Collector sections" tabs={TABS} value={page} onChange={setPage} />
       </div>
 

@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react'
-import { MapPin, Camera, ArrowLeft, RefreshCw, Home, Package, Wine, FileText, Leaf, Cpu, Hammer, ShieldAlert, Box } from 'lucide-react'
+import { MapPin, Camera, ArrowLeft, RefreshCw, Home, Package, Wine, FileText, Leaf, Cpu, Hammer, ShieldAlert, Box, Check } from 'lucide-react'
 import { supabase } from './supabaseClient'
 import { compressImage } from './compressImage'
 import { todayStr, SLOTS, fmtDate } from './schedule'
@@ -18,20 +18,29 @@ const PRIMARY = 'w-full bg-green-700 text-white rounded-xl py-3.5 font-semibold 
 
 function Progress({ step, onBack }) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-start gap-2">
       {onBack && (
-        <button type="button" onClick={onBack} aria-label="Back" className="p-1 -ml-1 text-gray-700">
+        <button type="button" onClick={onBack} aria-label="Back" className="w-11 h-11 -ml-2 shrink-0 flex items-center justify-center text-ink">
           <ArrowLeft size={22} />
         </button>
       )}
-      <div className="flex-1">
-        <p className="text-xs font-semibold text-gray-500 mb-1.5">Step {step + 1} of 4 · {STEPS[step]}</p>
-        <div className="flex gap-1.5">
-          {STEPS.map((s, i) => (
-            <span key={s} className={`h-1.5 flex-1 rounded-full ${i <= step ? 'bg-green-700' : 'bg-gray-200'}`} />
-          ))}
-        </div>
-      </div>
+      <ol className="flex-1 flex items-start" aria-label="Report steps">
+        {STEPS.map((s, i) => {
+          const state = i < step ? 'done' : i === step ? 'now' : 'todo'
+          return (
+            <li key={s} className="flex-1 flex flex-col items-center relative" aria-current={state === 'now' ? 'step' : undefined}>
+              {i > 0 && <span className={`absolute top-[13px] right-1/2 w-full h-0.5 ${i <= step ? 'bg-green-700' : 'bg-gray-200'}`} />}
+              <span className={`relative z-10 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
+                state === 'done' ? 'bg-green-700 text-white'
+                : state === 'now' ? 'bg-white border-2 border-green-700 text-green-800 ring-4 ring-green-100'
+                : 'bg-gray-100 text-muted'}`}>
+                {state === 'done' ? <Check size={14} strokeWidth={3} /> : i + 1}
+              </span>
+              <span className={`mt-1 text-[11px] ${state === 'todo' ? 'text-muted' : 'text-ink font-semibold'}`}>{s}</span>
+            </li>
+          )
+        })}
+      </ol>
     </div>
   )
 }

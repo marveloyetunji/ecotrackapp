@@ -4,6 +4,7 @@ import { supabase } from './supabaseClient'
 import { compressImage } from './compressImage'
 import { COUNTRIES, splitPhone, checkPhone } from './phone'
 import Avatar from './Avatar'
+import Hero from './Hero'
 
 const CONTACT_EMAIL = 'Flameskody@gmail.com'
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
@@ -302,26 +303,28 @@ export default function Profile({ profile, email, onSaved }) {
 
   return (
     <div className="max-w-md mx-auto space-y-5">
-      <div className="text-center pt-2">
-        <div className="relative mx-auto w-24 h-24">
-          <Avatar name={profile.name || email} url={profile.avatar_url} size={96} />
-          <button type="button" onClick={() => fileRef.current && fileRef.current.click()} disabled={up}
-            aria-label={profile.avatar_url ? 'Change profile photo' : 'Add profile photo'}
-            className="absolute -bottom-1 -right-1 w-11 h-11 rounded-full bg-white border-2 border-green-700 text-green-800 flex items-center justify-center">
-            {up ? <Loader2 size={18} className="animate-spin" /> : <Camera size={18} />}
-          </button>
-          <input ref={fileRef} type="file" accept="image/*" className="hidden"
-            onChange={(e) => { uploadAvatar(e.target.files[0]); e.target.value = '' }} />
+      <Hero kind="grid" bleed pad="pb-8">
+        <div className="flex flex-col items-center text-center">
+          <div className="relative w-24 h-24">
+            <Avatar name={profile.name || email} url={profile.avatar_url} size={96} className="ring-4 ring-white/90" />
+            <button type="button" onClick={() => fileRef.current && fileRef.current.click()} disabled={up}
+              aria-label={profile.avatar_url ? 'Change profile photo' : 'Add profile photo'}
+              className="absolute -bottom-1 -right-1 w-11 h-11 rounded-full bg-white border-2 border-green-700 text-green-800 flex items-center justify-center">
+              {up ? <Loader2 size={18} className="animate-spin" /> : <Camera size={18} />}
+            </button>
+            <input ref={fileRef} type="file" accept="image/*" className="hidden"
+              onChange={(e) => { uploadAvatar(e.target.files[0]); e.target.value = '' }} />
+          </div>
+          {profile.avatar_url && (
+            <button type="button" onClick={removeAvatar} disabled={up} className="text-sm font-semibold text-white/90 underline min-h-[44px] px-3">Remove photo</button>
+          )}
+          {photoMsg && <p role="alert" className="text-sm text-red-200 mt-1">{photoMsg}</p>}
+          <h1 className="mt-3 text-xl font-extrabold">{profile.name || 'No name'}</h1>
+          <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/15 text-white capitalize">{profile.role}</span>
+          <p className="text-sm text-white/80 mt-2">{email}</p>
+          <p className="text-sm text-white/70">{profile.phone || 'No phone number added'}</p>
         </div>
-        {profile.avatar_url && (
-          <div><button type="button" onClick={removeAvatar} disabled={up} className="text-sm font-semibold text-red-700 min-h-[44px] px-3">Remove photo</button></div>
-        )}
-        {photoMsg && <p role="alert" className="text-sm text-red-700 mt-1">{photoMsg}</p>}
-        <h1 className="mt-3 text-xl font-extrabold text-ink">{profile.name || 'No name'}</h1>
-        <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-800 capitalize">{profile.role}</span>
-        <p className="text-sm text-muted mt-2">{email}</p>
-        <p className="text-sm text-muted">{profile.phone || 'No phone number added'}</p>
-      </div>
+      </Hero>
 
       <div className="bg-white border border-line rounded-2xl grid grid-cols-3 divide-x divide-line text-center">
         {(stats || [['', '-'], ['', '-'], ['', '-']]).map(([label, v], i) => (

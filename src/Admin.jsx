@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, useMemo } from 'react'
-import { Search, Download, SlidersHorizontal, ChevronRight, Recycle, Clock } from 'lucide-react'
+import { Search, Download, SlidersHorizontal, ChevronRight, Recycle, Clock, Inbox, Truck, CheckCircle2 } from 'lucide-react'
+import Hero, { StatRow, greeting } from './Hero'
 import { supabase } from './supabaseClient'
 import Analytics from './Analytics'
 import AdminMap from './AdminMap'
@@ -56,7 +57,7 @@ function ReportRow({ r, who, onOpen }) {
   )
 }
 
-export default function Admin() {
+export default function Admin({ name }) {
   const [reports, setReports] = useState([])
   const [people, setPeople] = useState([])
   const [loaded, setLoaded] = useState(false)
@@ -139,18 +140,16 @@ export default function Admin() {
 
   return (
     <div className="max-w-md lg:max-w-3xl mx-auto">
-      <div className="-mx-4 -mt-4 bg-forest hero-contours text-white px-4 pt-3 pb-5">
-        <h1 className="text-[24px] leading-tight font-extrabold">Dashboard</h1>
-        <p className="text-sm text-white/80 min-h-[20px]">{sub}</p>
-        <div className="mt-4 grid grid-cols-3 rounded-2xl bg-white/10 divide-x divide-white/15 text-center">
-          {[['Awaiting review', pend], ['With collectors', active], ['Completed', doneCount]].map(([label, v]) => (
-            <div key={label} className="py-3">
-              <p className="font-display text-xl font-extrabold">{v}</p>
-              <p className="text-[11px] text-white/70">{label}</p>
-            </div>
-          ))}
-        </div>
-      </div>
+      <Hero kind="grid" bleed>
+        <p className="text-sm text-white/70">{greeting()}</p>
+        <h1 className="text-[26px] leading-tight font-extrabold">{(name || 'Admin').split(' ')[0]}</h1>
+        <p className="text-sm text-white/80 mt-1 min-h-[20px] max-w-[16rem]">{sub}</p>
+      </Hero>
+      <StatRow items={[
+        { icon: Inbox, label: 'Awaiting review', value: pend },
+        { icon: Truck, label: 'With collectors', value: active },
+        { icon: CheckCircle2, label: 'Completed', value: doneCount },
+      ]} />
 
       <div className="sticky top-0 z-10 -mx-4 px-4 py-3 bg-page">
         <SegTabs label="Admin sections" tabs={TABS} value={page} onChange={setPage} />

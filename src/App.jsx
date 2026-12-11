@@ -18,6 +18,7 @@ import Profile from './Profile'
 import Bell from './Bell'
 import Notifications from './Notifications'
 import Intro from './Intro'
+import Welcome from './Welcome'
 import NearbyMap from './NearbyMap'
 import Schedule from './Schedule'
 
@@ -37,6 +38,7 @@ export default function App() {
     try { return localStorage.getItem('onboarded') === '1' } catch (e) { return true }
   })
   const mainRef = useRef(null)
+  const [gate, setGate] = useState('welcome')
   const [intro, setIntro] = useState(() => {
     try { return sessionStorage.getItem('intro') !== '1' } catch (e) { return false }
   })
@@ -80,7 +82,11 @@ export default function App() {
   }
   if (recovering) return <ResetPassword onDone={() => setRecovering(false)} />
   if (!ready) return <Splash />
-  if (!session) return <Auth />
+  if (!session) {
+    return gate === 'welcome'
+      ? <Welcome onStart={() => setGate('signup')} onLogin={() => setGate('login')} />
+      : <Auth initialMode={gate} onBack={() => setGate('welcome')} />
+  }
   if (!profile) return <Splash />
 
   const role = TABS[profile.role] ? profile.role : 'citizen'
@@ -109,7 +115,7 @@ export default function App() {
             <ReportForm onDone={() => setTab('history')} onBack={() => setTab('home')} uid={session.user.id} />
           )}
           {role === 'collector' && tab === 'home' && <Collector name={profile.name} />}
-          {role === 'admin' && tab === 'home' && <Admin />}
+          {role === 'admin' && tab === 'home' && <Admin name={profile.name} />}
           {role === 'admin' && tab === 'users' && <Users />}
           {tab === 'alerts' && <Notifications userId={session.user.id} />}
           {tab === 'profile' && <Profile profile={profile} email={session.user.email} onSaved={setProfile} />}

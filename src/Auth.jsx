@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Mail, Lock, User, Phone, Eye, EyeOff, Check, ArrowLeft, AlertCircle, Loader2 } from 'lucide-react'
+import { Mail, Lock, User, Phone, Eye, EyeOff, Check, AlertCircle, Loader2, ArrowRight, Leaf } from 'lucide-react'
 import { supabase } from './supabaseClient'
 import { SegTabs } from './ui'
 import AuthHero from './AuthHero'
@@ -77,8 +77,8 @@ function Rule({ ok, children }) {
   )
 }
 
-export default function Auth() {
-  const [mode, setMode] = useState('login')
+export default function Auth({ initialMode = 'login', onBack }) {
+  const [mode, setMode] = useState(pendingEmail ? 'login' : initialMode)
   const [step, setStep] = useState(1)
   const [first, setFirst] = useState('')
   const [last, setLast] = useState('')
@@ -204,11 +204,20 @@ export default function Auth() {
     [/[^A-Za-z0-9]/.test(password), 'A symbol, like @ # ! %'],
   ]
 
+  const hero = !isSignup
+    ? ['Welcome back', 'Log in to report waste and follow it until it is cleared.']
+    : step === 1
+      ? ['Create your account', 'Join EcoTrack and report waste in your neighbourhood.']
+      : ['Choose a password', 'Keep your account and your reports safe.']
+  const heroBack = isSignup && step === 2
+    ? () => { setStep(1); setErrors({}); setMsg('') }
+    : onBack
+
   return (
     <div className="min-h-[100dvh] flex flex-col bg-forest">
-      <AuthHero />
+      <AuthHero title={hero[0]} text={hero[1]} onBack={heroBack} />
 
-      <div className="flex-1 bg-green-50 -mt-6 rounded-t-[24px] relative z-10 px-6 pt-5"
+      <div className="flex-1 bg-green-50 -mt-7 rounded-t-[28px] relative z-10 px-6 pt-5"
         style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 24px)' }}>
         <div className="max-w-sm mx-auto">
           <SegTabs label="Account" tabs={[['login', 'Log in'], ['signup', 'Sign up']]} value={mode} onChange={goMode} />
@@ -216,12 +225,7 @@ export default function Auth() {
           <form onSubmit={submit} noValidate className="mt-5 space-y-4">
             {isSignup && (
               <div className="flex items-center gap-3">
-                {step === 2 && (
-                  <button type="button" aria-label="Back" className="w-10 h-10 -ml-2 flex items-center justify-center text-ink"
-                    onClick={() => { setStep(1); setErrors({}); setMsg('') }}>
-                    <ArrowLeft size={20} />
-                  </button>
-                )}
+                <span className="w-8 h-8 rounded-full bg-green-700 text-white text-sm font-bold flex items-center justify-center shrink-0">{step}</span>
                 <div className="flex-1">
                   <p className="text-xs font-semibold text-muted mb-1.5">
                     Step {step} of 2 · {step === 1 ? 'About you' : 'Your password'}
@@ -320,17 +324,22 @@ export default function Auth() {
 
             {msg && (
               <div role={ok ? 'status' : 'alert'}
-                className={`flex gap-2 rounded-xl px-3 py-2.5 text-sm ${ok ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'}`}>
+                className={`flex gap-2 rounded-xl px-3 py-2.5 text-sm ${ok ? 'bg-green-100 text-green-800' : 'bg-red-50 text-red-800'}`}>
                 {ok ? <Check size={16} className="mt-0.5 shrink-0" /> : <AlertCircle size={16} className="mt-0.5 shrink-0" />}
                 <span>{msg}</span>
               </div>
             )}
 
-            <button disabled={loading} className="btn btn-primary btn-block">
+            <button disabled={loading} className="btn btn-pill btn-primary btn-block">
               {loading && <Loader2 size={18} className="animate-spin" />}
               {loading ? 'Please wait' : !isSignup ? 'Log in' : step === 1 ? 'Continue' : 'Create account'}
+              {!loading && <ArrowRight size={18} />}
             </button>
           </form>
+
+          <p className="flex items-center justify-center gap-1.5 text-xs text-muted mt-6">
+            <Leaf size={14} className="text-green-700" /> Cleaner neighbourhoods, one report at a time.
+          </p>
         </div>
       </div>
     </div>

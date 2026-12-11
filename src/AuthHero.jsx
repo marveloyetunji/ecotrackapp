@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react'
 import Logo from './Logo'
 
 // Contour lines fade out before the text; the sonar sits on the ground under the pin tip.
@@ -5,17 +6,16 @@ const BLOB = 'M40 -107C94 -89 124 -17 96 43C68 103 -14 127 -76 97C-138 67 -140 -
 const RINGS = [[1.05, 0], [0.86, 7], [0.68, -5], [0.5, 9], [0.34, -7]]
 const CX = 332
 const CY = 168
-const FADE = 'linear-gradient(to right, transparent 28%, #000 64%)'
+const FADE = 'linear-gradient(to right, transparent 30%, #000 66%)'
 
-export default function AuthHero() {
+export default function AuthHero({ title, text, onBack }) {
   return (
     <div className="bg-forest text-white relative overflow-hidden"
-      style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 18px)' }}>
-      <svg viewBox="0 0 400 260" preserveAspectRatio="xMaxYMid slice"
-        className="absolute inset-0 w-full h-full"
+      style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 14px)' }}>
+      <svg viewBox="0 0 400 260" preserveAspectRatio="xMaxYMid slice" className="absolute inset-0 w-full h-full"
         style={{ WebkitMaskImage: FADE, maskImage: FADE }} aria-hidden="true">
         {RINGS.map(([s, r], i) => (
-          <path key={i} d={BLOB} fill="none" stroke="#fff" strokeOpacity={0.07 + i * 0.012} strokeWidth="1.3"
+          <path key={i} d={BLOB} fill="none" stroke="#fff" strokeOpacity={0.08 + i * 0.012} strokeWidth="1.3"
             transform={`translate(${CX} ${CY}) rotate(${r}) scale(${s})`} />
         ))}
         <ellipse className="ripple" cx={CX} cy={CY} rx="12" ry="3.6" fill="none" stroke="#4ADE80" strokeWidth="1.6" />
@@ -27,14 +27,19 @@ export default function AuthHero() {
         </g>
       </svg>
 
-      <div className="relative px-6 pb-12">
-        <div className="flex items-center gap-2">
+      <div className="relative px-5 pb-14">
+        <div className="flex items-center gap-3">
+          {onBack && (
+            <button type="button" onClick={onBack} aria-label="Back"
+              className="w-11 h-11 -ml-2 rounded-full border border-white/30 flex items-center justify-center">
+              <ArrowLeft size={20} />
+            </button>
+          )}
           <Logo size={30} />
           <span className="font-display font-extrabold text-lg tracking-tight">EcoTrack</span>
         </div>
-        <h1 className="font-display text-[25px] leading-[1.15] font-extrabold mt-5">
-          Report waste.<br />Watch it cleared.
-        </h1>
+        <h1 className="font-display text-[26px] leading-tight font-extrabold mt-5">{title}</h1>
+        {text && <p className="text-sm text-white/80 mt-1.5 max-w-[17rem]">{text}</p>}
       </div>
     </div>
   )
