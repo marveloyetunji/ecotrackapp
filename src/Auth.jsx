@@ -83,7 +83,12 @@ export default function Auth({ initialMode = 'login', onBack }) {
   const [first, setFirst] = useState('')
   const [last, setLast] = useState('')
   const [email, setEmail] = useState(pendingEmail || '')
-  const [dial, setDial] = useState('+234')
+  const [dial, setDial] = useState(() => {
+    try {
+      const f = COUNTRIES.find((c) => c[0] === localStorage.getItem('ecotrack-country'))
+      return f ? f[1] : '+234'
+    } catch (e) { return '+234' }
+  })
   const [phone, setPhone] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
