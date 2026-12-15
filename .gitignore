@@ -1,3 +1,7 @@
 node_modules
 dist
-.env
+.env*.keystore
+*.jks
+*.apk
+*.aab
+signing-key-info.txt
