@@ -77,6 +77,17 @@ function Rule({ ok, children }) {
   )
 }
 
+function GoogleG() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+    </svg>
+  )
+}
+
 export default function Auth({ initialMode = 'login', onBack }) {
   const [mode, setMode] = useState(pendingEmail ? 'login' : initialMode)
   const [step, setStep] = useState(1)
@@ -97,6 +108,7 @@ export default function Auth({ initialMode = 'login', onBack }) {
   const [msg, setMsg] = useState(pendingEmail ? 'Account created. Log in with your email and password.' : '')
   const [ok, setOk] = useState(!!pendingEmail)
   const [loading, setLoading] = useState(false)
+  const [gLoading, setGLoading] = useState(false)
   const mounted = useRef(true)
 
   useEffect(() => {
@@ -110,6 +122,12 @@ export default function Auth({ initialMode = 'login', onBack }) {
     const prev = m && m.content
     if (m) m.content = '#14532D'
     return () => { if (m && prev) m.content = prev }
+  }, [])
+
+  useEffect(() => {
+    const back = (e) => { if (e.persisted) setGLoading(false) }
+    window.addEventListener('pageshow', back)
+    return () => window.removeEventListener('pageshow', back)
   }, [])
 
   const isSignup = mode === 'signup'
@@ -187,6 +205,38 @@ export default function Auth({ initialMode = 'login', onBack }) {
     setLoading(true); setMsg(''); setOk(false)
     if (isSignup) await doSignup(); else await doLogin()
     if (mounted.current) setLoading(false)
+  }
+
+  const google = async () => {
+    if (gLoading || loading) return
+    setGLoading(true); setMsg(''); setOk(false)
+    try {
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin, skipBrowserRedirect: true, queryParams: { prompt: 'select_account' } },
+      })
+      if (error || !data || !data.url) throw new Error(error ? error.message : 'Could not start Google sign-in.')
+
+      // make sure Google is switched on, so nobody lands on a raw error page
+      try {
+        const base = new URL(data.url).origin
+        const res = await fetch(base + '/auth/v1/settings', { headers: { apikey: import.meta.env.VITE_SUPABASE_ANON_KEY } })
+        if (res.ok) {
+          const cfg = await res.json()
+          if (cfg && cfg.external && cfg.external.google === false) {
+            throw new Error('Google sign-in is not switched on for this app yet. Please use your email and password.')
+          }
+        }
+      } catch (e) {
+        if (e && String(e.message).startsWith('Google sign-in is not')) throw e
+        if (!navigator.onLine) throw new Error('You are offline. Check your connection and try again.')
+      }
+
+      window.location.assign(data.url)
+    } catch (e) {
+      setMsg(e.message || 'Could not start Google sign-in.')
+      setGLoading(false)
+    }
   }
 
   const forgot = async () => {
@@ -341,6 +391,21 @@ export default function Auth({ initialMode = 'login', onBack }) {
               {!loading && <ArrowRight size={18} />}
             </button>
           </form>
+
+          {!isSignup && (
+            <div className="mt-4 space-y-4">
+              <div className="flex items-center gap-3 text-xs text-muted" aria-hidden="true">
+                <span className="flex-1 h-px bg-line" />or<span className="flex-1 h-px bg-line" />
+              </div>
+              <button type="button" onClick={google} disabled={gLoading || loading}
+                className="btn btn-pill btn-block"
+                style={{ background: '#fff', color: '#13231C', border: '2px solid #0B6B34', minHeight: 52 }}>
+                {gLoading ? <Loader2 size={18} className="animate-spin" /> : <GoogleG />}
+                {gLoading ? 'Opening Google' : 'Continue with Google'}
+              </button>
+            </div>
+          )}
+
 
           <p className="flex items-center justify-center gap-1.5 text-xs text-muted mt-6">
             <Leaf size={14} className="text-green-700" /> Cleaner neighbourhoods, one report at a time.
