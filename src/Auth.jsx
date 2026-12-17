@@ -108,7 +108,7 @@ export default function Auth({ initialMode = 'login', onBack }) {
   useEffect(() => {
     const m = document.querySelector('meta[name="theme-color"]')
     const prev = m && m.content
-    if (m) m.content = '#0B3D2E'
+    if (m) m.content = '#14532D'
     return () => { if (m && prev) m.content = prev }
   }, [])
 

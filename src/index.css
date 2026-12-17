@@ -4,7 +4,7 @@
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
 
-  --color-forest: #0B3D2E;
+  --color-forest: #14532D;
   --color-sun: #F5B335;
   --color-page: #F6F8F5;
   --color-ink: #13231C;
@@ -151,3 +151,17 @@ input, select, textarea { font-size: 16px !important; }
 .num { font-variant-numeric: tabular-nums; }
 .btn-pill { border-radius: 999px; min-height: 52px; }
 .tile-icon { width: 36px; height: 36px; border-radius: 12px; background: var(--color-green-100); color: var(--color-green-800); display: flex; align-items: center; justify-content: center; }
+
+/* design v6 */
+.btn-lg { min-height: 58px; padding: 0 .75rem; font-size: .9375rem; line-height: 1.15; }
+.btn-mint { background: #DCEBDF; color: var(--color-forest); }
+.btn-forest { background: var(--color-forest); color: #fff; }
+.nav-item { position: relative; white-space: nowrap; font-size: 10.5px; }
+.nav-pill { position: relative; }
+.nav-badge { position: absolute; top: -6px; right: 4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #D92D20; color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px #fff; }
+.app-nav[data-ind="dot"] .nav-item.on .nav-pill { background: transparent; }
+.app-nav[data-ind="dot"] .nav-item.on::after { content: ''; position: absolute; bottom: 4px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--color-green-700); }
+.app-nav[data-ind="bar"] .nav-item.on .nav-pill { background: transparent; }
+.app-nav[data-ind="bar"] .nav-item.on::before { content: ''; position: absolute; top: -1px; left: 16%; right: 16%; height: 3px; border-radius: 0 0 3px 3px; background: var(--color-forest); }
+.role-chip[data-role="collector"] { background: #FCEBC4; color: #7A4A00; }
+.role-chip[data-role="admin"] { background: #1E3A8A; color: #DBE7FF; }

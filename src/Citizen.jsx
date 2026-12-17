@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react'
-import { ChevronRight, MapPin, Recycle, Camera, Star, FolderOpen, Clock, CheckCircle2 } from 'lucide-react'
+import { ChevronRight, Recycle, Camera, Award, Gift, Activity, AlertTriangle, Clock, BadgeCheck, ArrowRight } from 'lucide-react'
 import { supabase } from './supabaseClient'
 import SectionTabs from './SectionTabs'
 import Track from './Track'
@@ -8,7 +8,7 @@ import Impact from './Impact'
 import Community from './Community'
 import ResidentSheet from './ResidentSheet'
 import EcoSheet from './EcoSheet'
-import Hero, { greeting } from './Hero'
+import Hero, { HeroStats, greeting } from './Hero'
 import CountUp from './CountUp'
 import Celebrate from './Celebrate'
 import { Badge, RANK } from './residentStatus'
@@ -96,7 +96,6 @@ export default function Citizen({ view = 'home', go, name }) {
   const pct = next ? Math.round(((points - LEVELS[li][0]) / (next[0] - LEVELS[li][0])) * 100) : 100
   const uid = reports[0] && reports[0].user_id
 
-  // celebrate a level only when it genuinely goes up, once
   useEffect(() => {
     if (!loaded || !uid || view !== 'home') return
     const key = 'ecotrack-level-' + uid
@@ -136,67 +135,60 @@ export default function Citizen({ view = 'home', go, name }) {
   const first = (name || 'there').split(' ')[0]
   const openCount = reports.filter((r) => !isClosed(r)).length
   const active = reports.filter((r) => ['assigned', 'in_progress'].includes(r.status)).length
+  const weekAgo = Date.now() - 7 * 864e5
+  const doneWeek = collected.filter((r) => r.collected_at && new Date(r.collected_at).getTime() > weekAgo).length
   const summary = !loaded ? ' '
-    : openCount
-      ? `You have ${openCount} open report${openCount === 1 ? '' : 's'}. We will tell you at every step.`
-      : 'No open reports. Spot waste near you? Report it in a minute.'
+    : reports.length === 0
+      ? 'No reports yet. Report waste near you.'
+      : `${openCount} active report${openCount === 1 ? '' : 's'} • ${collected.length} resolved`
 
   return (
     <div className="-mx-4 -mt-4">
-      <Hero kind="city" pad="pb-16">
-        <p className="text-sm text-white/70">{greeting()}</p>
-        <h1 className="text-[28px] leading-tight font-extrabold">{first}</h1>
-        <p className="text-sm text-white/80 mt-1 max-w-[15rem] min-h-[20px]">{summary}</p>
+      <Hero kind="plain" pad="pb-14">
+        <h1 className="text-[23px] font-extrabold leading-tight">{greeting()}, {first}</h1>
+        <p className="mt-1.5 flex items-center gap-1.5 text-sm text-white/80 min-h-[20px]">
+          <Activity size={16} className="shrink-0" />{summary}
+        </p>
       </Hero>
 
-      <div className="max-w-md lg:max-w-2xl mx-auto px-4 -mt-10 space-y-4 pb-2 relative z-10">
+      <div className="max-w-md lg:max-w-2xl mx-auto px-4 -mt-11 space-y-4 pb-2 relative z-10">
         <button type="button" onClick={() => setEcoOpen(true)}
-          className="card-press w-full text-left rounded-2xl bg-green-100 border border-green-200 p-3.5 flex items-center gap-3.5 lift">
-          <span className="w-12 h-12 rounded-full bg-white border-2 border-green-700 text-green-800 flex items-center justify-center shrink-0">
-            <Star size={22} />
-          </span>
-          <span className="flex-1 min-w-0">
-            <span className="block text-xs font-semibold text-green-800">Your eco points</span>
-            <span className="block font-display text-2xl font-extrabold text-ink num leading-tight"><CountUp value={points} /></span>
-            <span className="block h-1.5 rounded-full bg-white/80 mt-1.5 overflow-hidden">
-              <span className="block h-full bg-green-700 rounded-full" style={{ width: pct + '%' }} />
+          className="card-press w-full text-left rounded-2xl bg-white border border-line p-4 lift">
+          <p className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-wide" style={{ color: '#1B7F47' }}>
+            <Award size={16} /> Your Eco Points
+          </p>
+          <p className="font-display text-[40px] font-extrabold text-ink num leading-none mt-1.5"><CountUp value={points} /></p>
+          <div className="flex items-end gap-3 mt-3">
+            <div className="flex-1 min-w-0">
+              <div className="h-2.5 bg-green-100 rounded-full overflow-hidden">
+                <div className="h-full bg-green-700 rounded-full" style={{ width: pct + '%' }} />
+              </div>
+              <p className="text-xs text-muted mt-1.5">{next ? `${next[0] - points} points until ${next[1]} level` : 'Top level reached'}</p>
+            </div>
+            <span className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-green-200 bg-green-100/70 px-3 min-h-[40px] text-sm font-semibold text-green-800">
+              <Gift size={16} /> View Rewards <ArrowRight size={15} />
             </span>
-            <span className="block text-[11px] text-muted mt-1">{next ? `${next[0] - points} points to ${next[1]}` : 'Top level reached'}</span>
+          </div>
+        </button>
+
+        <button type="button" onClick={() => go('report')} className="card-press w-full rounded-2xl text-white text-center px-4 py-3.5"
+          style={{ background: 'linear-gradient(180deg, #27995A, #1B7F47)', border: '1px solid #167A41', boxShadow: '0 6px 16px rgba(27,127,71,.28)' }}>
+          <span className="flex items-center justify-center gap-2 font-display font-extrabold text-[19px]">
+            <Camera size={22} /> Report Waste Hotspot <ArrowRight size={20} />
           </span>
-          <ChevronRight size={20} className="text-green-800 shrink-0" />
+          <span className="block text-[13px] text-white/90 mt-0.5">Snap photo, tag location &amp; alert sanitation</span>
         </button>
 
-        <button type="button" onClick={() => go('report')} className="btn btn-primary btn-pill btn-block card-press"
-          style={{ minHeight: 60, fontSize: 18 }}>
-          <Camera size={24} />
-          <span className="flex-1 text-center font-display">Report waste</span>
-          <ChevronRight size={22} />
-        </button>
-
-        <div className="bg-white border border-line rounded-2xl grid grid-cols-3 divide-x divide-line text-center">
-          {[[FolderOpen, 'Open', openCount], [Clock, 'In progress', active], [CheckCircle2, 'Completed', collected.length]].map(([Icon, label, v]) => (
-            <button key={label} type="button" onClick={() => go('history')} className="card-press py-3 min-h-[76px]">
-              <Icon size={20} className="mx-auto text-green-700" />
-              <p className="font-display text-xl font-extrabold text-ink num mt-0.5"><CountUp value={v} /></p>
-              <p className="text-xs text-muted">{label}</p>
-            </button>
-          ))}
-        </div>
-
-        <button type="button" onClick={() => go('nearby')}
-          className="card-press w-full bg-green-100/60 border border-green-200 rounded-2xl px-4 min-h-[60px] flex items-center gap-3 text-left">
-          <span className="w-9 h-9 rounded-full bg-white text-green-800 flex items-center justify-center"><MapPin size={18} /></span>
-          <span className="flex-1">
-            <span className="block text-sm font-semibold text-ink">Reports near you</span>
-            <span className="block text-xs text-muted">View nearby waste reports</span>
-          </span>
-          <ChevronRight size={18} className="text-green-800" />
-        </button>
+        <HeroStats variant="split" overlap={false} items={[
+          { icon: AlertTriangle, label: 'Open', value: <CountUp value={openCount} />, color: '#14532D', onClick: () => go('history') },
+          { icon: Clock, label: 'In Progress', value: <CountUp value={active} />, color: '#14532D', onClick: () => go('history') },
+          { icon: BadgeCheck, label: 'Completed', value: <CountUp value={collected.length} />, sub: doneWeek > 0 ? `+${doneWeek} this week` : 'None this week', color: '#1B7F47', onClick: () => go('history') },
+        ]} />
 
         {err && <p role="alert" className="text-sm text-red-700">{err}</p>}
 
+        <HomeMap reports={reports} go={go} />
         <Track reports={reports} go={go} />
-        <HomeMap reports={reports} />
         <Impact reports={live} />
         <Community />
 

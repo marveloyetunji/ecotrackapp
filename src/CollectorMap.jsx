@@ -14,7 +14,7 @@ import { isUrgent, isOverdue } from './priority'
 import { fmtPref } from './schedule'
 
 const HEX = { assigned: '#2563eb', in_progress: '#ea580c', collected: '#118542' }
-const TABS = [['jobs', 'Jobs'], ['map', 'Map'], ['stats', 'Stats']]
+const TABS = [['jobs', 'Active Jobs'], ['map', 'Route Map'], ['stats', 'Performance & Stats']]
 
 export default function CollectorMap({ jobs, pos, page, setPage, onOpen }) {
   const [show, setShow] = useState('open')

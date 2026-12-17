@@ -13,7 +13,7 @@ import { fmtPref } from './schedule'
 import { ago } from './time'
 
 const HEX = { pending: '#d97706', approved: '#0d9488', assigned: '#2563eb', in_progress: '#ea580c', collected: '#118542' }
-const TABS = [['overview', 'Overview'], ['reports', 'Reports'], ['map', 'Map']]
+const TABS = [['overview', 'Overview'], ['reports', 'Live Reports'], ['map', 'Map View'], ['collectors', 'Collectors']]
 const FILTERS = [
   ['all', 'All', () => true],
   ['pending', 'Received', (r) => r.status === 'pending'],

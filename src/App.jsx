@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Home, User, Truck, LayoutDashboard, Users as UsersIcon, ClipboardList, Bell as BellIcon, Plus, CalendarDays } from 'lucide-react'
+import { Home, User, Truck, LayoutDashboard, Users as UsersIcon, ClipboardList, Bell as BellIcon, Plus, CalendarDays, Map as MapIcon } from 'lucide-react'
 import { supabase } from './supabaseClient'
 import Auth from './Auth'
 import ResetPassword from './ResetPassword'
@@ -16,17 +16,19 @@ import Collector from './Collector'
 import Users from './Users'
 import Profile from './Profile'
 import Bell from './Bell'
+import UnreadBadge from './UnreadBadge'
 import Notifications from './Notifications'
-import Intro from './Intro'
-import Welcome from './Welcome'
 import NearbyMap from './NearbyMap'
 import Schedule from './Schedule'
+import Intro from './Intro'
+import Welcome from './Welcome'
 
 const TABS = {
-  citizen: [['home', Home, 'Home'], ['schedule', CalendarDays, 'Schedule'], ['report', Plus, 'Report', true], ['history', ClipboardList, 'Reports'], ['profile', User, 'Profile']],
-  collector: [['home', Truck, 'Jobs'], ['alerts', BellIcon, 'Alerts'], ['profile', User, 'Profile']],
-  admin: [['home', LayoutDashboard, 'Dashboard'], ['users', UsersIcon, 'Users'], ['alerts', BellIcon, 'Alerts'], ['profile', User, 'Profile']],
+  citizen: [['home', Home, 'Home'], ['schedule', CalendarDays, 'Schedule'], ['report', Plus, 'Report', true], ['history', ClipboardList, 'Activity/History'], ['profile', User, 'Profile']],
+  collector: [['home', Truck, 'Jobs'], ['alerts', BellIcon, 'Alerts'], ['routes', MapIcon, 'Routes & Map'], ['profile', User, 'Profile']],
+  admin: [['home', LayoutDashboard, 'Dashboard'], ['users', UsersIcon, 'Users / Staff'], ['livemap', MapIcon, 'Live Map'], ['alerts', BellIcon, 'Alerts'], ['profile', User, 'Profile']],
 }
+const IND = { citizen: 'dot', collector: 'bar', admin: 'bar' }
 
 export default function App() {
   const [session, setSession] = useState(null)
@@ -34,14 +36,11 @@ export default function App() {
   const [ready, setReady] = useState(false)
   const [recovering, setRecovering] = useState(false)
   const [tab, setTab] = useState('home')
-  const [seen, setSeen] = useState(() => {
-    try { return localStorage.getItem('onboarded') === '1' } catch (e) { return true }
-  })
-  const mainRef = useRef(null)
   const [gate, setGate] = useState('welcome')
   const [intro, setIntro] = useState(() => {
     try { return sessionStorage.getItem('intro') !== '1' } catch (e) { return false }
   })
+  const mainRef = useRef(null)
 
   useEffect(() => {
     let alive = true
@@ -77,8 +76,11 @@ export default function App() {
   }, [tab])
 
   if (intro) {
-    return <Intro quick={(() => { try { return localStorage.getItem('introSeen') === '1' } catch (e) { return false } })()}
-      onDone={() => { try { sessionStorage.setItem('intro', '1'); localStorage.setItem('introSeen', '1') } catch (e) {} setIntro(false) }} />
+    return (
+      <Intro
+        quick={(() => { try { return localStorage.getItem('introSeen') === '1' } catch (e) { return false } })()}
+        onDone={() => { try { sessionStorage.setItem('intro', '1'); localStorage.setItem('introSeen', '1') } catch (e) {} setIntro(false) }} />
+    )
   }
   if (recovering) return <ResetPassword onDone={() => setRecovering(false)} />
   if (!ready) return <Splash />
@@ -96,7 +98,7 @@ export default function App() {
       <header className="app-header">
         <Logo size={28} />
         <span className="font-display font-extrabold text-[17px] tracking-tight">EcoTrack</span>
-        <span className="role-chip">{role}</span>
+        <span className="role-chip" data-role={role}>{role}</span>
         <Bell userId={session.user.id} onOpen={() => setTab('alerts')} />
       </header>
 
@@ -114,15 +116,19 @@ export default function App() {
           {role === 'citizen' && tab === 'report' && (
             <ReportForm onDone={() => setTab('history')} onBack={() => setTab('home')} uid={session.user.id} />
           )}
-          {role === 'collector' && tab === 'home' && <Collector name={profile.name} />}
-          {role === 'admin' && tab === 'home' && <Admin name={profile.name} />}
+          {role === 'collector' && (tab === 'home' || tab === 'routes') && (
+            <Collector key={tab} name={profile.name} startPage={tab === 'routes' ? 'map' : 'jobs'} />
+          )}
+          {role === 'admin' && (tab === 'home' || tab === 'livemap') && (
+            <Admin key={tab} name={profile.name} startPage={tab === 'livemap' ? 'map' : 'overview'} />
+          )}
           {role === 'admin' && tab === 'users' && <Users />}
           {tab === 'alerts' && <Notifications userId={session.user.id} />}
           {tab === 'profile' && <Profile profile={profile} email={session.user.email} onSaved={setProfile} />}
         </div>
       </main>
 
-      <nav className="app-nav" aria-label="Main">
+      <nav className="app-nav" aria-label="Main" data-ind={IND[role]}>
         {TABS[role].map(([key, Icon, label, center]) =>
           center ? (
             <button key={key} type="button" onClick={() => setTab(key)} aria-label="Report waste" className="nav-fab-wrap">
@@ -132,7 +138,10 @@ export default function App() {
           ) : (
             <button key={key} type="button" onClick={() => setTab(key)}
               aria-current={tab === key ? 'page' : undefined} className={`nav-item ${tab === key ? 'on' : ''}`}>
-              <span className="nav-pill"><Icon size={22} strokeWidth={tab === key ? 2.25 : 1.75} /></span>
+              <span className="nav-pill">
+                <Icon size={22} strokeWidth={tab === key ? 2.25 : 1.75} />
+                {key === 'alerts' && <UnreadBadge userId={session.user.id} />}
+              </span>
               {label}
             </button>
           )

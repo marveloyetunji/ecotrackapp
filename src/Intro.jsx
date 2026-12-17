@@ -4,7 +4,7 @@ import Logo from './Logo'
 const BLOB = 'M40 -107C94 -89 124 -17 96 43C68 103 -14 127 -76 97C-138 67 -140 -1 -102 -43C-64 -85 -14 -125 40 -107Z'
 
 const CSS = `
-.intro{position:fixed;inset:0;z-index:3000;background:#0B3D2E;overflow:hidden;transition:opacity .35s ease}
+.intro{position:fixed;inset:0;z-index:3000;background:#14532D;overflow:hidden;transition:opacity .35s ease}
 .intro.leave{opacity:0;pointer-events:none}
 .intro svg{position:absolute;inset:0;width:100%;height:100%}
 .i-scene{animation:iOut .4s ease-in 3.4s both}
@@ -100,14 +100,14 @@ export default function Intro({ onDone, quick = false }) {
           <g className="i-truck"><g transform="translate(110 441)">
             <rect x="0" y="0" width="44" height="25" rx="4" fill="#118542" />
             <path d="M46 6h14l8 10v9H46z" fill="#4ADE80" />
-            <rect x="52" y="9" width="9" height="7" rx="1.5" fill="#0B3D2E" opacity=".55" />
-            <circle cx="12" cy="27" r="6" fill="#0B3D2E" stroke="#fff" strokeWidth="2" />
-            <circle cx="56" cy="27" r="6" fill="#0B3D2E" stroke="#fff" strokeWidth="2" />
+            <rect x="52" y="9" width="9" height="7" rx="1.5" fill="#14532D" opacity=".55" />
+            <circle cx="12" cy="27" r="6" fill="#14532D" stroke="#fff" strokeWidth="2" />
+            <circle cx="56" cy="27" r="6" fill="#14532D" stroke="#fff" strokeWidth="2" />
           </g></g>
 
           <g className="i-check">
             <circle cx="210" cy="400" r="22" fill="#4ADE80" />
-            <path className="i-tick" d="M200 401l7 7 13-14" fill="none" stroke="#0B3D2E" strokeWidth="4.5"
+            <path className="i-tick" d="M200 401l7 7 13-14" fill="none" stroke="#14532D" strokeWidth="4.5"
               strokeLinecap="round" strokeLinejoin="round" />
           </g>
           {[[-46, -30], [46, -30], [-34, -52], [34, -52], [0, -62], [-58, 0], [58, 0]].map(([x, y], i) => (

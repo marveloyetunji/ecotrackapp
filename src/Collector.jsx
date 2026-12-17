@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react'
-import { MapPin, Clock, Recycle, ClipboardList, CheckCircle2, AlertTriangle } from 'lucide-react'
+import { MapPin, Recycle, ClipboardList, CheckCircle2, AlertTriangle, Clock, ChevronDown, Truck } from 'lucide-react'
 import { supabase } from './supabaseClient'
 import { distKm, fmtKm } from './geo'
 import { isUrgent, isOverdue } from './priority'
@@ -10,62 +10,94 @@ import JobActions from './JobActions'
 import TaskDetail from './TaskDetail'
 import CollectorMap from './CollectorMap'
 import LocationBanner from './LocationBanner'
-import Hero, { StatRow, greeting } from './Hero'
+import Hero, { HeroStats, greeting } from './Hero'
 import Ring from './Ring'
 import { Skeleton, Empty } from './Skeleton'
 
-const TABS = [['jobs', 'Jobs'], ['map', 'Map'], ['stats', 'Stats']]
-
-function timeLine(j) {
-  if (j.status === 'collected') return ('Completed ' + ago(j.collected_at)).trim()
-  if (j.status === 'in_progress') return ('Started ' + ago(j.started_at)).trim()
-  if (j.status === 'assigned') return j.accepted_at ? 'Accepted' : ('Assigned ' + ago(j.assigned_at)).trim()
-  return 'Reported ' + ago(j.created_at)
+function Thumb({ j, size = 56 }) {
+  const img = j.status === 'collected' ? j.proof_url || j.photo_url : j.photo_url
+  return img
+    ? <img src={img} alt="" style={{ width: size, height: size }} className="rounded-xl object-cover shrink-0" />
+    : <div style={{ width: size, height: size }} className="rounded-xl bg-green-100 text-green-700 flex items-center justify-center shrink-0"><Recycle size={22} /></div>
 }
 
-function JobCard({ j, pos, featured, onOpen, onChanged }) {
-  const away = pos && j.status !== 'collected' ? distKm(pos.lat, pos.lng, j.lat, j.lng) : null
-  const urgent = isUrgent(j)
-  const late = isOverdue(j)
-  const stripe = late ? '#C62828' : urgent ? '#E65100' : null
-  const img = j.status === 'collected' ? j.proof_url || j.photo_url : j.photo_url
-
+function Current({ j, pos, onOpen, onChanged }) {
+  const urgent = isUrgent(j) || isOverdue(j)
+  const away = pos ? distKm(pos.lat, pos.lng, j.lat, j.lng) : null
   return (
-    <article className="bg-white border border-line rounded-2xl overflow-hidden"
-      style={stripe ? { borderLeft: `4px solid ${stripe}` } : undefined}>
-      {featured && img && <img src={img} alt="" className="w-full h-32 object-cover" />}
-
-      <button type="button" onClick={onOpen} className="w-full text-left p-3 flex gap-3">
-        {!featured && (img
-          ? <img src={img} alt="" className="w-14 h-14 rounded-xl object-cover shrink-0" />
-          : <div className="w-14 h-14 rounded-xl bg-green-100 text-green-700 flex items-center justify-center shrink-0"><Recycle size={22} /></div>)}
-
+    <article className="bg-white border border-line rounded-2xl p-4 lift">
+      <p className="text-[12px] font-bold uppercase tracking-wide" style={{ color: urgent ? '#B45309' : '#14532D' }}>
+        Current Assignment{urgent ? ' (Urgent)' : ''}
+      </p>
+      <button type="button" onClick={onOpen} className="w-full text-left flex gap-3 mt-2">
         <div className="flex-1 min-w-0">
-          {featured && <p className="text-[11px] font-bold uppercase tracking-wide text-green-800 mb-0.5">Next stop</p>}
-          <div className="flex items-start justify-between gap-2">
-            <p className="font-display font-bold text-ink leading-snug">
-              {j.waste_type}
-              {j.quantity && <span className="font-sans font-medium text-muted"> · {j.quantity}</span>}
-            </p>
-            <StatusBadge status={j.status} />
-          </div>
-          <p className="text-sm text-muted truncate">{j.address}</p>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-            {away !== null && (
-              <span className="flex items-center gap-1 font-semibold text-green-800"><MapPin size={13} />{fmtKm(away)}</span>
-            )}
-            {urgent && <span className="font-semibold text-orange-800">Urgent</span>}
-            {late && <span className="font-semibold text-red-700">Overdue</span>}
-            <span className="flex items-center gap-1"><Clock size={13} />{timeLine(j)}</span>
-            {j.preferred_date && <span>Preferred {fmtPref(j)}</span>}
-          </div>
+          <p className="font-display font-bold text-[19px] leading-snug text-ink">
+            {j.waste_type}{j.quantity && <span className="font-sans font-medium text-muted"> • {j.quantity}</span>}
+          </p>
+          <p className="text-[15px] text-ink mt-1">{j.description || j.address}</p>
+          {j.description && <p className="text-[13px] text-muted truncate">{j.address}</p>}
+          <p className="text-[13px] text-muted mt-1.5">Verified citizen report • {ago(j.created_at)}</p>
         </div>
+        <Thumb j={j} size={78} />
       </button>
-
-      {j.status !== 'collected' && (
-        <div className="px-3 pb-3"><JobActions j={j} onChanged={onChanged} /></div>
-      )}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted border-t border-line mt-3 pt-3">
+        <MapPin size={16} className="shrink-0" />
+        <span>{away !== null ? `${fmtKm(away)} away` : 'Location off'}</span>
+        {j.preferred_date && <span>• Preferred {fmtPref(j)}</span>}
+        <StatusBadge status={j.status} className="ml-auto" />
+      </div>
+      <div className="mt-3"><JobActions j={j} onChanged={onChanged} /></div>
     </article>
+  )
+}
+
+function QueueRow({ j, pos, first, onOpen, onChanged }) {
+  const [open, setOpen] = useState(false)
+  const away = pos ? distKm(pos.lat, pos.lng, j.lat, j.lng) : null
+  return (
+    <div className="bg-white border border-line rounded-2xl overflow-hidden">
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open}
+        className="w-full flex items-center gap-2 px-4 min-h-[56px] text-left text-sm">
+        <span className="flex-1 min-w-0 truncate">
+          <b className="text-ink">{first ? 'Next Up:' : 'Then:'}</b>{' '}
+          <span className="text-ink">{j.waste_type}</span>
+          <span className="text-muted"> • {j.address}{away !== null ? ` • ${fmtKm(away)}` : ''}</span>
+        </span>
+        <ChevronDown size={18} className={`text-muted shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div className="px-4 pb-4 pt-3 space-y-3 border-t border-line">
+          <button type="button" onClick={onOpen} className="w-full text-left flex gap-3">
+            <Thumb j={j} />
+            <div className="flex-1 min-w-0 text-sm">
+              <div className="flex items-start justify-between gap-2">
+                <p className="font-display font-bold text-ink">{j.waste_type}{j.quantity && <span className="font-sans font-medium text-muted"> • {j.quantity}</span>}</p>
+                <StatusBadge status={j.status} />
+              </div>
+              <p className="text-muted">{j.description || j.address}</p>
+              <p className="text-xs text-muted mt-1 flex items-center gap-1"><Clock size={12} />Reported {ago(j.created_at)}{j.preferred_date ? ` • Preferred ${fmtPref(j)}` : ''}</p>
+            </div>
+          </button>
+          <JobActions j={j} onChanged={onChanged} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+function DoneRow({ j, onOpen }) {
+  return (
+    <button type="button" onClick={onOpen} className="w-full text-left bg-white border border-line rounded-2xl p-3 flex gap-3 card-press">
+      <Thumb j={j} />
+      <div className="flex-1 min-w-0 text-sm">
+        <div className="flex items-start justify-between gap-2">
+          <p className="font-display font-bold text-ink">{j.waste_type}</p>
+          <StatusBadge status={j.status} />
+        </div>
+        <p className="text-muted truncate">{j.address}</p>
+        <p className="text-xs text-muted mt-1">Completed {ago(j.collected_at)}</p>
+      </div>
+    </button>
   )
 }
 
@@ -134,8 +166,8 @@ function Stats({ jobs }) {
 
       <div className="bg-white border border-line rounded-2xl p-4">
         <div className="flex items-baseline justify-between">
-          <h2 className="font-display font-bold text-ink">Completed, last 7 days</h2>
-          <span className="text-xs text-muted">{weekTotal} total</span>
+          <h2 className="font-display font-bold text-ink">Jobs Trend</h2>
+          <span className="text-xs text-muted">{weekTotal} in 7 days</span>
         </div>
         <div className="mt-4 flex items-end gap-2 h-28">
           {week.map((w, i) => (
@@ -151,11 +183,11 @@ function Stats({ jobs }) {
   )
 }
 
-export default function Collector({ name }) {
+export default function Collector({ name, startPage = 'jobs' }) {
   const [jobs, setJobs] = useState([])
   const [loaded, setLoaded] = useState(false)
   const [loadErr, setLoadErr] = useState('')
-  const [page, setPage] = useState('jobs')
+  const [page, setPage] = useState(startPage)
   const [view, setView] = useState('open')
   const [pos, setPos] = useState(null)
   const [sel, setSel] = useState(null)
@@ -190,40 +222,43 @@ export default function Collector({ name }) {
   if (selected) {
     return <TaskDetail j={selected} pos={pos} onChanged={load} onBack={() => setSel(null)} />
   }
-
   if (page === 'map' && loaded) {
     return <CollectorMap jobs={jobs} pos={pos} page={page} setPage={setPage} onOpen={openJob} />
   }
 
   const open = jobs.filter((j) => j.status !== 'collected')
   const done = jobs.filter((j) => j.status === 'collected')
+    .sort((a, b) => new Date(b.collected_at || 0) - new Date(a.collected_at || 0))
   const d = (j) => (pos ? distKm(pos.lat, pos.lng, j.lat, j.lng) : 0)
   const rank = (j) => (isOverdue(j) || isUrgent(j) ? 0 : 1)
-  const list = view === 'done'
-    ? done
-    : [...open].sort((a, b) => rank(a) - rank(b) || d(a) - d(b))
-  const inProgress = jobs.filter((j) => j.status === 'in_progress').length
-  const doneToday = done.filter((j) => j.collected_at && new Date(j.collected_at).toDateString() === new Date().toDateString()).length
+  const queue = [...open].sort((a, b) => rank(a) - rank(b) || d(a) - d(b))
+  const first = (name || 'Collector').split(' ')[0]
 
-  const sub = !loaded ? ' ' : open.length
-    ? `${open.length} open · urgent first, then nearest`
-    : 'Nothing waiting right now'
+  const today = new Date().toDateString()
+  const weekAgo = Date.now() - 7 * 864e5
+  const assigned = jobs.filter((j) => j.status === 'assigned').length
+  const inProgress = jobs.filter((j) => j.status === 'in_progress').length
+  const doneToday = done.filter((j) => j.collected_at && new Date(j.collected_at).toDateString() === today).length
+  const doneWeek = done.filter((j) => j.collected_at && new Date(j.collected_at).getTime() > weekAgo).length
+
+  const sub = !loaded ? ' ' : open.length ? `${open.length} open • urgent first, then nearest` : 'Nothing waiting right now'
 
   return (
     <div className="max-w-md lg:max-w-2xl mx-auto">
-      <Hero kind="route" bleed>
-        <p className="text-sm text-white/70">{greeting()}</p>
-        <h1 className="text-[26px] leading-tight font-extrabold">{(name || 'Collector').split(' ')[0]}</h1>
-        <p className="text-sm text-white/80 mt-1 min-h-[20px] max-w-[15rem]">{sub}</p>
+      <Hero kind="plain" bleed pad="pb-14">
+        <p className="text-[17px] text-white/85">{greeting()},</p>
+        <h1 className="text-[34px] font-extrabold leading-tight">{first}</h1>
+        <p className="text-sm text-white/75 mt-1 min-h-[20px]">{sub}</p>
       </Hero>
-      <StatRow items={[
-        { icon: ClipboardList, label: 'Open', value: open.length },
-        { icon: Clock, label: 'In progress', value: inProgress },
-        { icon: CheckCircle2, label: 'Done today', value: doneToday },
+      <HeroStats variant="center" items={[
+        { icon: ClipboardList, label: 'Assigned Jobs', value: assigned, color: '#2F7D45' },
+        { icon: Truck, label: 'In Progress', value: inProgress, color: '#D97706' },
+        { icon: CheckCircle2, label: 'Done Today', value: doneToday, sub: `${doneWeek} this week`, color: '#2F7D45' },
       ]} />
 
-      <div className="sticky top-0 z-10 -mx-4 px-4 py-3 bg-page">
-        <SegTabs label="Collector sections" tabs={TABS} value={page} onChange={setPage} />
+      <div className="sticky top-0 z-10 -mx-4 px-4 py-3 mt-2 bg-page">
+        <SegTabs label="Collector sections" tone="dark" value={page} onChange={setPage}
+          tabs={[['jobs', `Active Jobs (${open.length})`], ['map', 'Route Map'], ['stats', 'Performance & Stats']]} />
       </div>
 
       <div className="space-y-3 pt-1 pb-4">
@@ -247,15 +282,21 @@ export default function Collector({ name }) {
               ))}
             </div>
 
-            {!loaded && <Skeleton rows={3} />}
-            {loaded && list.length === 0 && (
-              <Empty title={view === 'open' ? 'No open jobs' : 'Nothing completed yet'}
-                text={view === 'open' ? 'Jobs the admin assigns to you will appear here.' : 'Finished jobs will be listed here.'} />
+            {!loaded && <Skeleton rows={2} />}
+            {loaded && view === 'open' && queue.length === 0 && (
+              <Empty title="No open jobs" text="Jobs the admin assigns to you will appear here." />
             )}
-            {list.map((j, i) => (
-              <JobCard key={j.id} j={j} pos={pos} featured={view === 'open' && i === 0}
-                onOpen={() => openJob(j.id)} onChanged={load} />
+            {loaded && view === 'done' && done.length === 0 && (
+              <Empty title="Nothing completed yet" text="Finished jobs will be listed here." />
+            )}
+
+            {view === 'open' && queue[0] && (
+              <Current j={queue[0]} pos={pos} onOpen={() => openJob(queue[0].id)} onChanged={load} />
+            )}
+            {view === 'open' && queue.slice(1).map((j, i) => (
+              <QueueRow key={j.id} j={j} pos={pos} first={i === 0} onOpen={() => openJob(j.id)} onChanged={load} />
             ))}
+            {view === 'done' && done.map((j) => <DoneRow key={j.id} j={j} onOpen={() => openJob(j.id)} />)}
           </>
         )}
 

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigation, Camera, Play, Check, Loader2 } from 'lucide-react'
+import { MapPin, Camera, Play, Check, Loader2 } from 'lucide-react'
 import { supabase } from './supabaseClient'
 import { compressImage } from './compressImage'
 import { distKm, fmtKm, getPos } from './geo'
@@ -66,63 +66,68 @@ export default function JobActions({ j, onChanged }) {
     setBusy(false)
   }
 
+  if (j.status === 'collected') return null
+
   const waiting = j.status === 'assigned' && !j.accepted_at
-  const spin = <Loader2 size={18} className="animate-spin" />
+  const spin = <Loader2 size={20} className="animate-spin" />
+
+  let primary = null
+  if (waiting) {
+    primary = (
+      <button type="button" onClick={accept} disabled={busy} className="btn btn-forest btn-lg">
+        {busy ? spin : <Check size={20} />}<span>Accept Job</span>
+      </button>
+    )
+  } else if (j.status === 'assigned') {
+    primary = (
+      <button type="button" onClick={start} disabled={busy} className="btn btn-forest btn-lg">
+        {busy ? spin : <Play size={20} />}<span>Start Collection</span>
+      </button>
+    )
+  } else if (j.status === 'in_progress') {
+    primary = (
+      <label className={`btn btn-forest btn-lg ${busy ? 'opacity-60 pointer-events-none' : ''}`}>
+        {busy ? spin : <Camera size={20} />}<span>{busy ? 'Uploading' : 'Arrived & Mark Collected'}</span>
+        <input type="file" accept="image/*" capture="environment" className="hidden" disabled={busy}
+          onChange={(e) => { finish(e.target.files[0]); e.target.value = '' }} />
+      </label>
+    )
+  }
 
   return (
     <div className="space-y-2">
-      <div className="flex gap-2">
-        {j.status !== 'collected' && (
-          <a href={`https://www.google.com/maps/dir/?api=1&destination=${j.lat},${j.lng}`}
-            target="_blank" rel="noreferrer" aria-label="Navigate to the waste location" className="btn-icon">
-            <Navigation size={20} />
-          </a>
-        )}
-
-        {waiting && !declining && (
-          <>
-            <button type="button" disabled={busy} className="btn btn-danger"
-              onClick={() => { setDeclining(true); setErr('') }}>Decline</button>
-            <button type="button" onClick={accept} disabled={busy} className="btn btn-primary flex-1">
-              {busy ? spin : <Check size={18} />} Accept
-            </button>
-          </>
-        )}
-
-        {j.status === 'assigned' && j.accepted_at && (
-          <button type="button" onClick={start} disabled={busy} className="btn btn-primary flex-1">
-            {busy ? spin : <Play size={18} />} Start collection
-          </button>
-        )}
-
-        {j.status === 'in_progress' && (
-          <label className={`btn btn-primary flex-1 ${busy ? 'opacity-60 pointer-events-none' : ''}`}>
-            {busy ? spin : <Camera size={18} />} {busy ? 'Uploading' : 'Complete with photo'}
-            <input type="file" accept="image/*" capture="environment" className="hidden" disabled={busy}
-              onChange={(e) => { finish(e.target.files[0]); e.target.value = '' }} />
-          </label>
-        )}
+      <div className="grid grid-cols-2 gap-3">
+        <a href={`https://www.google.com/maps/dir/?api=1&destination=${j.lat},${j.lng}`}
+          target="_blank" rel="noreferrer" className="btn btn-mint btn-lg">
+          <MapPin size={20} /><span>View Navigation (GPS)</span>
+        </a>
+        {primary}
       </div>
 
-      {waiting && !declining && <p className="text-xs text-muted">New job. Accept it to start, or decline with a reason.</p>}
-      {j.status === 'in_progress' && <p className="text-xs text-muted">You need to be within 100 m of the spot to complete.</p>}
+      {waiting && !declining && (
+        <>
+          <p className="text-xs text-muted text-center">New job. Accept it to start, or decline with a reason.</p>
+          <button type="button" disabled={busy} onClick={() => { setDeclining(true); setErr('') }}
+            className="w-full text-center text-sm font-semibold text-red-700 min-h-[44px]">Decline this job</button>
+        </>
+      )}
+      {j.status === 'in_progress' && <p className="text-xs text-muted text-center">You need to be within 100 m of the spot to complete.</p>}
 
       {waiting && declining && (
         <div className="space-y-2 pt-1">
           <p className="text-xs font-semibold text-ink">Why are you declining?</p>
-          <select className="field" value={sel} onChange={(e) => setSel(e.target.value)}>
+          <select className="field" aria-label="Reason" value={sel} onChange={(e) => setSel(e.target.value)}>
             {REASONS.map((x) => <option key={x}>{x}</option>)}
           </select>
           {sel === 'Other' && (
-            <input className="field" placeholder="Write your reason" maxLength={200}
+            <input className="field" aria-label="Your reason" placeholder="Write your reason" maxLength={200}
               value={other} onChange={(e) => setOther(e.target.value)} />
           )}
           <div className="flex gap-2">
             <button type="button" onClick={decline} disabled={busy} className="btn btn-primary flex-1 !bg-red-700">
               {busy && spin} Confirm decline
             </button>
-            <button type="button" onClick={() => { setDeclining(false); setErr('') }} disabled={busy}
-              className="btn btn-outline">Back</button>
+            <button type="button" onClick={() => { setDeclining(false); setErr('') }} disabled={busy} className="btn btn-outline">Back</button>
           </div>
         </div>
       )}

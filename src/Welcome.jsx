@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Camera, MapPin, CheckCircle2, ArrowRight, Globe, ChevronDown, Check, Recycle } from 'lucide-react'
+import { Camera, MapPin, Truck, ShieldCheck, ArrowRight, Globe, ChevronDown, Check, Radio, User } from 'lucide-react'
+import { supabase } from './supabaseClient'
 import Logo from './Logo'
 import Sheet from './Sheet'
+
+const AREA = 'Ogbomosho'
 
 const COUNTRIES = [
   ['NG', 'Nigeria', '+234'], ['GH', 'Ghana', '+233'], ['KE', 'Kenya', '+254'], ['ZA', 'South Africa', '+27'],
@@ -12,80 +15,8 @@ const COUNTRIES = [
   ['AE', 'United Arab Emirates', '+971'], ['SA', 'Saudi Arabia', '+966'], ['CN', 'China', '+86'],
 ]
 
-const PILLARS = [
-  [Camera, 'Report', 'Identify waste'],
-  [MapPin, 'Track', 'Monitor progress'],
-  [CheckCircle2, 'Resolve', 'Verify collection'],
-]
-
-const LEAF = 'M6.05 8.05c-2.73 2.73-2.73 7.15-.02 9.88 1.47-3.4 4.09-6.24 7.36-7.93-2.77 2.34-4.71 5.61-5.39 9.32 2.6 1.23 5.8.78 7.95-1.37C19.88 15.87 20 4 20 4S8.78 3.88 6.05 8.05z'
-
-// Stylised city scene, drawn in code. Used until /welcome-hero.jpg exists.
-function Scene() {
-  return (
-    <svg viewBox="0 0 420 520" preserveAspectRatio="xMaxYMax slice"
-      className="absolute inset-0 w-full h-full" aria-hidden="true">
-      <defs>
-        <linearGradient id="wSky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#3E8A93" />
-          <stop offset=".55" stopColor="#8BBFC4" />
-          <stop offset="1" stopColor="#D5E8E2" />
-        </linearGradient>
-        <linearGradient id="wMist" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#E3F1EC" stopOpacity="0" />
-          <stop offset="1" stopColor="#E3F1EC" stopOpacity=".7" />
-        </linearGradient>
-        <linearGradient id="wRibbon" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#35C468" />
-          <stop offset="1" stopColor="#0F6B3A" />
-        </linearGradient>
-        <pattern id="wWin" width="7" height="9" patternUnits="userSpaceOnUse">
-          <path d="M0 .5H7M.5 0V9" stroke="#fff" strokeOpacity=".16" strokeWidth=".8" />
-        </pattern>
-      </defs>
-
-      <rect width="420" height="520" fill="url(#wSky)" />
-
-      <g fill="#9DBCC6" opacity=".7">
-        <rect x="236" y="262" width="30" height="210" />
-        <rect x="334" y="300" width="26" height="170" />
-      </g>
-
-      {[[268, 218, 46, 254, '#5E86A0'], [322, 262, 38, 210, '#6D93AA'], [366, 234, 60, 238, '#4F7690'], [214, 318, 40, 154, '#7B9DB2']].map(([x, y, w, h, c]) => (
-        <g key={x}>
-          <rect x={x} y={y} width={w} height={h} fill={c} />
-          <rect x={x} y={y} width={w} height={h} fill="url(#wWin)" />
-          <rect x={x} y={y} width={Math.round(w * 0.22)} height={h} fill="#fff" opacity=".1" />
-        </g>
-      ))}
-
-      <rect y="340" width="420" height="140" fill="url(#wMist)" />
-
-      <g>
-        <ellipse cx="392" cy="34" rx="54" ry="30" fill="#4BB36B" transform="rotate(-18 392 34)" />
-        <ellipse cx="352" cy="74" rx="46" ry="24" fill="#2F9150" transform="rotate(16 352 74)" />
-        <ellipse cx="410" cy="104" rx="42" ry="26" fill="#3FA861" transform="rotate(-8 410 104)" />
-        <ellipse cx="318" cy="22" rx="30" ry="14" fill="#2A8A4B" transform="rotate(24 318 22)" />
-      </g>
-
-      <g>
-        <circle cx="190" cy="426" r="34" fill="#2D7F4B" />
-        <circle cx="228" cy="432" r="30" fill="#36935A" />
-        <circle cx="300" cy="428" r="32" fill="#2F8650" />
-        <circle cx="344" cy="434" r="34" fill="#3A9A5E" />
-        <circle cx="394" cy="424" r="36" fill="#2D7F4B" />
-      </g>
-
-      <path d="M92 520C150 480 232 468 336 462L346 472C252 482 186 500 156 520Z" fill="#DAD8C9" opacity=".9" />
-      <ellipse cx="236" cy="488" rx="270" ry="30" fill="#2A8A4B" />
-      <circle cx="326" cy="492" r="26" fill="#34A060" />
-      <circle cx="376" cy="496" r="30" fill="#2A8A4B" />
-
-      <path d="M0 438C62 468 126 500 196 520H0Z" fill="url(#wRibbon)" />
-      <path d="M0 434C64 464 128 498 200 520" fill="none" stroke="#6FE79A" strokeOpacity=".75" strokeWidth="2" />
-    </svg>
-  )
-}
+const PIN = 'M16 5.5c-4.7 0-8.5 3.6-8.5 8.2 0 5.6 8.5 12.8 8.5 12.8s8.5-7.2 8.5-12.8c0-4.6-3.8-8.2-8.5-8.2z'
+const FADE_L = 'linear-gradient(90deg, transparent 0%, #000 45%)'
 
 export default function Welcome({ onStart, onLogin }) {
   const [country, setCountry] = useState(() => {
@@ -93,12 +24,19 @@ export default function Welcome({ onStart, onLogin }) {
   })
   const [pick, setPick] = useState(false)
   const [photo, setPhoto] = useState(false)
+  const [stats, setStats] = useState(null)
 
   useEffect(() => {
     const m = document.querySelector('meta[name="theme-color"]')
     const prev = m && m.content
-    if (m) m.content = '#0B3D2E'
+    if (m) m.content = '#14532D'
     return () => { if (m && prev) m.content = prev }
+  }, [])
+
+  useEffect(() => {
+    let alive = true
+    supabase.rpc('public_stats').then(({ data, error }) => { if (alive && !error && data) setStats(data) })
+    return () => { alive = false }
   }, [])
 
   const choose = (code) => {
@@ -107,110 +45,138 @@ export default function Welcome({ onStart, onLogin }) {
     setPick(false)
   }
 
+  const n = (v) => (stats && v !== undefined && v !== null ? Number(v) : null)
+  const dash = (v) => (v === null ? '–' : v)
+  const active = n(stats && stats.active)
+  const resolved = n(stats && stats.resolved)
+  const cleared = n(stats && stats.cleared_week)
+  const rate = stats && Number(stats.created_week) > 0
+    ? Math.round((100 * Number(stats.responded_week)) / Number(stats.created_week))
+    : null
+
   return (
     <div className="bg-forest">
-      <div className="max-w-md mx-auto min-h-[100dvh] flex flex-col" style={{ background: '#F7FBF8' }}>
+      <div className="max-w-md mx-auto min-h-[100dvh] flex flex-col" style={{ background: '#F6F8F5' }}>
 
-        <section aria-label="Welcome" className="relative flex-1 overflow-hidden bg-forest pb-16" style={{ minHeight: 330 }}>
-          <img src="/welcome-hero.jpg" alt="" onLoad={() => setPhoto(true)}
-            className="absolute inset-0 w-full h-full object-cover"
-            style={{ opacity: photo ? 1 : 0, objectPosition: '72% center' }} />
-          {!photo && <Scene />}
+        <header className="flex items-center justify-between px-5 pb-3"
+          style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 12px)', background: '#F6F8F5' }}>
+          <div className="flex items-center gap-3 min-w-0">
+            <Logo size={48} dark />
+            <div className="min-w-0">
+              <p className="font-display font-extrabold text-[26px] leading-none" style={{ color: '#14532D' }}>EcoTrack</p>
+              <p className="text-[13px] mt-1 truncate" style={{ color: '#4B5B53' }}>Community Waste &amp; Recovery</p>
+            </div>
+          </div>
+          <button type="button" onClick={() => setPick(true)} aria-label={`Country ${country}. Change country`}
+            className="shrink-0 min-h-[44px] flex items-center">
+            <span className="flex items-center gap-1.5 rounded-full px-3 h-[40px] text-[15px] font-bold bg-white"
+              style={{ border: '1.5px solid #D6E2DA', color: '#13231C' }}>
+              <Globe size={18} /> {country} <ChevronDown size={16} />
+            </span>
+          </button>
+        </header>
+
+        <section aria-label="Welcome" className="relative overflow-hidden bg-forest" style={{ paddingBottom: 72 }}>
+          <img src="/welcome-bg.jpg" alt="" onLoad={() => setPhoto(true)} onError={() => setPhoto(false)}
+            className="absolute top-0 right-0 h-full object-cover"
+            style={{ width: '72%', opacity: photo ? 1 : 0, objectPosition: '55% 65%', WebkitMaskImage: FADE_L, maskImage: FADE_L }} />
 
           {!photo && (
-            <div className="absolute" style={{ right: -12, bottom: 0, width: 86, height: 150 }} aria-hidden="true">
-              <div className="absolute inset-x-0 top-0 h-5 rounded-t-xl" style={{ background: '#2E3640' }} />
-              <div className="absolute inset-x-1 top-4 bottom-0 rounded-t-md flex items-center justify-center"
-                style={{ background: 'linear-gradient(90deg, #59626E, #3F4752)' }}>
-                <Recycle size={42} color="#fff" strokeWidth={1.6} className="opacity-90" />
-              </div>
-            </div>
+            <svg viewBox="0 0 300 300" preserveAspectRatio="xMaxYMax slice"
+              className="absolute right-0 bottom-0 h-[70%] w-[66%]" aria-hidden="true">
+              <g fill="#1F6B3F">
+                <rect x="110" y="130" width="34" height="170" rx="2" /><rect x="150" y="90" width="40" height="210" rx="2" />
+                <rect x="196" y="150" width="30" height="150" rx="2" /><rect x="232" y="110" width="44" height="190" rx="2" />
+              </g>
+              <g fill="#2B8450"><circle cx="90" cy="274" r="26" /><circle cx="130" cy="284" r="22" /></g>
+              <rect x="226" y="228" width="52" height="72" rx="6" fill="#2E3A36" />
+              <rect x="222" y="220" width="60" height="12" rx="5" fill="#26302D" />
+            </svg>
           )}
 
-          <div className="absolute inset-0" aria-hidden="true"
-            style={{ background: 'linear-gradient(90deg, rgba(9,58,41,.97) 0%, rgba(9,58,41,.9) 36%, rgba(9,58,41,.45) 66%, rgba(9,58,41,.05) 100%)' }} />
-          <div className="absolute inset-x-0 top-0 h-40" aria-hidden="true"
-            style={{ background: 'linear-gradient(180deg, rgba(8,52,37,.85), rgba(8,52,37,0))' }} />
+          <svg viewBox="0 0 220 180" className="absolute top-0 right-0 w-[58%]" aria-hidden="true"
+            style={{ WebkitMaskImage: FADE_L, maskImage: FADE_L }}>
+            <g stroke="#fff" strokeOpacity=".2" strokeWidth="1.2" fill="none">
+              <path d="M20 0L220 120M60 0L220 96M100 0L220 72M140 0L220 48M0 40L170 180M0 90L130 180" />
+            </g>
+            <polyline points="120,54 150,54 150,98 190,98" stroke="#7BE7A6" strokeOpacity=".9" strokeWidth="2.2" fill="none" />
+            <g transform="translate(106 22) scale(.9)"><path d={PIN} fill="#E8574A" /></g>
+            <g transform="translate(136 40) scale(.8)"><path d={PIN} fill="#34A867" /></g>
+            <g transform="translate(174 78) scale(.8)"><path d={PIN} fill="#34A867" /></g>
+          </svg>
 
-          <div className="relative z-10 flex items-start justify-between px-[5%] text-white"
-            style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 14px)' }}>
-            <div className="flex items-center gap-3">
-              <Logo size={50} />
-              <div className="leading-tight">
-                <p className="font-display font-extrabold text-[25px] tracking-tight">
-                  Eco<span style={{ color: '#6EE7A0' }}>Track</span>
+          <div className="relative px-5 pt-7 text-white">
+            <h1 className="font-display font-extrabold" style={{ fontSize: 'min(10.6vw, 44px)', lineHeight: 1.07, letterSpacing: '-0.015em' }}>
+              Track &amp; report<br />waste hotspots<br />in your<br />neighborhood.
+            </h1>
+            <p className="mt-4" style={{ fontSize: 'clamp(14.5px, 4.3vw, 17px)', lineHeight: 1.42, maxWidth: '86%' }}>
+              Connect directly with local sanitation services, report illegal dumping, and follow collection progress in real time.
+            </p>
+
+            <div className="relative mt-5 overflow-hidden rounded-2xl bg-white px-4 py-3.5" style={{ boxShadow: '0 8px 22px rgba(0,0,0,.18)' }}>
+              <svg viewBox="0 0 160 70" className="absolute right-0 top-0 h-full" style={{ width: '42%', opacity: .8 }} aria-hidden="true">
+                <g stroke="#CFE0D6" strokeWidth="1.2" fill="none"><path d="M10 0L110 70M50 0L150 60M90 0L160 40M0 30L70 70M130 0L160 18" /></g>
+                <g transform="translate(96 8) scale(.8)"><path d={PIN} fill="#E8574A" /></g>
+                <g transform="translate(130 36) scale(.8)"><path d={PIN} fill="#34A867" /></g>
+              </svg>
+              <div className="relative" style={{ maxWidth: '78%' }}>
+                <p className="flex items-center gap-2 text-[14px] font-bold tracking-wide" style={{ color: '#13231C' }}>
+                  <Radio size={17} color="#E8574A" /> LIVE HOTSPOTS NEAR YOU
                 </p>
-                <p className="text-[11.5px] text-white/80 mt-0.5">Cleaner • Greener • Healthier</p>
+                <p className="text-[13.5px] mt-1 leading-snug" style={{ color: '#3F4F46' }}>
+                  {AREA} • {dash(active)} active {active === 1 ? 'report' : 'reports'} today • {dash(resolved)} resolved
+                </p>
               </div>
             </div>
-            <button type="button" onClick={() => setPick(true)} aria-label={`Country ${country}. Change country`}
-              className="min-h-[44px] flex items-center -mt-1">
-              <span className="flex items-center gap-1.5 rounded-full px-3 h-[34px] text-[14px] font-bold text-white"
-                style={{ background: 'rgba(7,62,42,.72)', border: '1.5px solid #3FAE6A' }}>
-                <Globe size={16} /> {country} <ChevronDown size={15} />
-              </span>
-            </button>
-          </div>
-
-          <div className="relative z-10 px-[5%] text-white" style={{ marginTop: 'clamp(14px, 5dvh, 46px)' }}>
-            <h1 className="font-display font-extrabold text-[38px]"
-              style={{ fontSize: 'min(10.4vw, 5.6dvh, 46px)', lineHeight: 1.02, letterSpacing: '-0.015em' }}>
-              A Cleaner<br />Tomorrow<br />
-              <span style={{ background: 'linear-gradient(90deg, #5EE08F, #B5F8C4)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
-                Starts Here.
-              </span>
-            </h1>
-            <svg viewBox="0 0 300 14" className="mt-2.5 block" style={{ width: '40%', maxWidth: 170 }} aria-hidden="true">
-              <path d="M0 8C80 0 200 0 300 6 200 5 80 7 0 13Z" fill="#6FE79A" />
-            </svg>
-            <p className="mt-3 text-[14px]" style={{ fontSize: 'clamp(13.5px, 4.1vw, 16px)', lineHeight: 1.38, maxWidth: '64%' }}>
-              Report waste hotspots, track collection progress, and help build cleaner, healthier communities.
-            </p>
           </div>
         </section>
 
-        <div className="relative z-10 -mt-12 px-[5%]">
-          <div className="grid grid-cols-3 rounded-[22px] bg-white/95 border border-white"
-            style={{ boxShadow: '0 10px 28px rgba(11,61,46,.16)' }}>
-            {PILLARS.map(([Icon, title, sub], i) => (
-              <div key={title} className="relative px-1 py-3.5 text-center">
-                <span className="mx-auto flex items-center justify-center w-11 h-11 rounded-[14px]"
-                  style={{ background: '#DDF3E5', color: '#118542' }}>
-                  <Icon size={24} />
-                </span>
-                <p className="font-display font-extrabold text-[16px] text-ink mt-2 leading-none">{title}</p>
-                <p className="text-[11.5px] mt-1 leading-tight" style={{ color: '#55665D' }}>{sub}</p>
-                {i < 2 && <span className="absolute right-0 w-px" style={{ top: '16%', bottom: '16%', background: '#D6E2DA' }} aria-hidden="true" />}
+        <div className="relative z-10 -mt-12 px-4">
+          <div className="grid grid-cols-3 gap-2.5 rounded-3xl bg-white p-2.5" style={{ boxShadow: '0 10px 28px rgba(20,83,45,.16)' }}>
+            {[
+              [<span key="c" className="relative inline-block"><Camera size={30} /><MapPin size={14} className="absolute -right-2.5 -bottom-1 rounded-full" style={{ background: '#DFEBE3' }} /></span>, 'Report Waste', 'Snap & tag illegal dumping'],
+              [<Truck key="t" size={30} />, 'Track Collections', 'Real-time truck routing'],
+              [<ShieldCheck key="s" size={30} />, 'Verify Progress', 'Confirm cleanups & recovery'],
+            ].map(([icon, title, sub]) => (
+              <div key={title} className="rounded-2xl px-1.5 py-3.5 text-center" style={{ background: '#DFEBE3' }}>
+                <span className="inline-flex" style={{ color: '#14532D' }}>{icon}</span>
+                <p className="font-display font-bold text-[14.5px] mt-2 leading-tight" style={{ color: '#13231C' }}>{title}</p>
+                <p className="text-[12px] mt-1 leading-tight" style={{ color: '#4B5B53' }}>{sub}</p>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="px-[5%] pt-5 space-y-3.5">
+        <div className="px-4 pt-5 space-y-3.5">
           <button type="button" onClick={onStart} className="btn btn-pill btn-block"
-            style={{ background: '#0B6B34', color: '#fff', minHeight: 54, fontSize: 18, boxShadow: '0 6px 14px rgba(11,107,52,.28)' }}>
-            Get Started <ArrowRight size={20} />
+            style={{ background: '#14532D', color: '#fff', minHeight: 58, fontSize: 19, boxShadow: '0 6px 14px rgba(20,83,45,.28)' }}>
+            Report an Issue Now <ArrowRight size={21} />
           </button>
           <button type="button" onClick={onLogin} className="btn btn-pill btn-block"
-            style={{ background: '#fff', color: '#0B6B34', border: '2px solid #0B6B34', minHeight: 52, fontSize: 18 }}>
-            Log In <ArrowRight size={20} />
+            style={{ background: '#fff', color: '#14532D', border: '1.5px solid #CBD9CF', minHeight: 56, fontSize: 19 }}>
+            Log In to Your Account <ArrowRight size={21} />
           </button>
         </div>
 
-        <footer className="relative mt-auto pt-7 text-center overflow-hidden"
-          style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 14px)' }}>
-          <svg viewBox="0 0 420 90" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 w-full h-full" aria-hidden="true">
-            <path d="M0 26C70 6 150 2 230 16S360 40 420 20V90H0Z" fill="#E4F3E9" />
-          </svg>
-          <div className="relative flex items-center gap-3 px-[8%]">
-            <span className="flex-1 h-px" style={{ background: '#B9D6C4' }} />
-            <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d={LEAF} fill="#0F6B3A" /></svg>
-            <span className="flex-1 h-px" style={{ background: '#B9D6C4' }} />
+        <div className="mt-auto pt-6">
+          <div className="flex items-center justify-between gap-3 px-5 py-4"
+            style={{ background: '#E4EEE6', paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 16px)' }}>
+            <div className="min-w-0">
+              <p className="font-display font-bold text-[17px]" style={{ color: '#13231C' }}>Community Impact This Week:</p>
+              <p className="text-[13.5px] mt-1 leading-snug" style={{ color: '#3F4F46' }}>
+                {dash(cleared)} {cleared === 1 ? 'report' : 'reports'} cleared • {rate === null ? '–' : rate + '%'} response rate in your area
+              </p>
+            </div>
+            <div className="flex shrink-0" aria-hidden="true">
+              {['#B7D9C2', '#9CCBAA', '#82BD93'].map((c, i) => (
+                <span key={c} className="w-10 h-10 rounded-full flex items-center justify-center"
+                  style={{ background: c, color: '#14532D', border: '2px solid #fff', marginLeft: i ? -10 : 0 }}>
+                  <User size={20} />
+                </span>
+              ))}
+            </div>
           </div>
-          <p className="relative mt-2 text-[11px] font-medium uppercase" style={{ letterSpacing: '0.22em', color: '#4D6358' }}>
-            Technology for cleaner communities
-          </p>
-        </footer>
+        </div>
       </div>
 
       {pick && (

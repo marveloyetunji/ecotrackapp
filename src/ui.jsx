@@ -17,12 +17,13 @@ export function StatusBadge({ status, className = '' }) {
   )
 }
 
-export function SegTabs({ tabs, value, onChange, label }) {
+export function SegTabs({ tabs, value, onChange, label, tone = 'light' }) {
+  const on = tone === 'dark' ? 'bg-forest text-white' : 'bg-white text-green-800 seg-on'
   return (
-    <div role="tablist" aria-label={label} className="flex p-1 gap-1 rounded-xl bg-seg border border-line">
+    <div role="tablist" aria-label={label} className="flex p-1 gap-1 rounded-2xl bg-seg border border-line">
       {tabs.map(([k, text]) => (
         <button key={k} type="button" role="tab" aria-selected={value === k} onClick={() => onChange(k)}
-          className={`flex-1 min-h-[40px] rounded-lg text-sm font-semibold transition-colors ${value === k ? 'bg-white text-green-800 seg-on' : 'text-muted'}`}>
+          className={`flex-1 min-h-[44px] px-1 rounded-xl text-sm font-semibold leading-tight transition-colors ${value === k ? on : 'text-muted'}`}>
           {text}
         </button>
       ))}
