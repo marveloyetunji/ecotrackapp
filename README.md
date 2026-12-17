@@ -215,6 +215,8 @@ Full schema, diagram and policy list: [docs/DATABASE.md](docs/DATABASE.md).
 
 Details and known gaps: [docs/SECURITY.md](docs/SECURITY.md).
 
+User-facing pages: [Privacy Policy](public/privacy.html) and [Terms of Use](public/terms.html), served at `/privacy.html` and `/terms.html`.
+
 ## Getting started
 
 **Prerequisites:** Node.js 18 or later, and a free [Supabase](https://supabase.com) account. A CARTO basemap key and a BigDataCloud key are optional.

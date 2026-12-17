@@ -18,3 +18,4 @@ To make someone an admin or collector, sign up in the app first, then run:
     where id = (select id from auth.users where email = 'person@example.com');
 
 Do not run these against a project that already holds data you want to keep.
+7. `07_public_stats.sql` totals for the Welcome screen

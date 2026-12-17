@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from 'react'
-import { Mail, Lock, User, Phone, Eye, EyeOff, Check, AlertCircle, Loader2, ArrowRight, Leaf } from 'lucide-react'
+import { Mail, Lock, User, Phone, Eye, EyeOff, Check, AlertCircle, Loader2, ArrowRight, Sprout } from 'lucide-react'
 import { supabase } from './supabaseClient'
 import { SegTabs } from './ui'
 import AuthHero from './AuthHero'
+import { AREA } from './config'
 
 let pendingEmail = null
 
@@ -14,6 +15,7 @@ const COUNTRIES = [
   ['AE', '+971'], ['SA', '+966'], ['CN', '+86'],
 ]
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+const flag = (code) => code.replace(/./g, (ch) => String.fromCodePoint(127397 + ch.charCodeAt(0)))
 
 function strength(pw) {
   let s = 0
@@ -44,9 +46,9 @@ function Err({ id, children }) {
 function Field({ id, label, icon: Icon, error, right, ...p }) {
   return (
     <div>
-      <label htmlFor={id} className="block text-[13px] font-semibold text-ink mb-1.5">{label}</label>
+      <label htmlFor={id} className="block text-[15px] font-semibold text-ink mb-1.5">{label}</label>
       <div className="relative">
-        <Icon size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
+        <Icon size={19} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
         <input id={id} className={`field !pl-11 ${right ? '!pr-12' : ''}`} aria-invalid={!!error}
           aria-describedby={error ? id + '-err' : undefined}
           style={error ? { borderColor: '#C62828' } : undefined} {...p} />
@@ -61,7 +63,7 @@ function EyeButton({ shown, onClick }) {
   return (
     <button type="button" onClick={onClick} aria-label={shown ? 'Hide password' : 'Show password'}
       className="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-muted">
-      {shown ? <EyeOff size={18} /> : <Eye size={18} />}
+      {shown ? <EyeOff size={19} /> : <Eye size={19} />}
     </button>
   )
 }
@@ -77,15 +79,11 @@ function Rule({ ok, children }) {
   )
 }
 
-function GoogleG() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
-      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
-      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
-      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
-      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
-    </svg>
-  )
+const initialCountry = () => {
+  try {
+    const c = localStorage.getItem('ecotrack-country')
+    return COUNTRIES.some((x) => x[0] === c) ? c : 'NG'
+  } catch (e) { return 'NG' }
 }
 
 export default function Auth({ initialMode = 'login', onBack }) {
@@ -94,12 +92,7 @@ export default function Auth({ initialMode = 'login', onBack }) {
   const [first, setFirst] = useState('')
   const [last, setLast] = useState('')
   const [email, setEmail] = useState(pendingEmail || '')
-  const [dial, setDial] = useState(() => {
-    try {
-      const f = COUNTRIES.find((c) => c[0] === localStorage.getItem('ecotrack-country'))
-      return f ? f[1] : '+234'
-    } catch (e) { return '+234' }
-  })
+  const [cc, setCc] = useState(initialCountry)
   const [phone, setPhone] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -108,7 +101,6 @@ export default function Auth({ initialMode = 'login', onBack }) {
   const [msg, setMsg] = useState(pendingEmail ? 'Account created. Log in with your email and password.' : '')
   const [ok, setOk] = useState(!!pendingEmail)
   const [loading, setLoading] = useState(false)
-  const [gLoading, setGLoading] = useState(false)
   const mounted = useRef(true)
 
   useEffect(() => {
@@ -124,12 +116,7 @@ export default function Auth({ initialMode = 'login', onBack }) {
     return () => { if (m && prev) m.content = prev }
   }, [])
 
-  useEffect(() => {
-    const back = (e) => { if (e.persisted) setGLoading(false) }
-    window.addEventListener('pageshow', back)
-    return () => window.removeEventListener('pageshow', back)
-  }, [])
-
+  const dial = (COUNTRIES.find((x) => x[0] === cc) || COUNTRIES[0])[1]
   const isSignup = mode === 'signup'
   const st = strength(password)
   const digits = phone.replace(/\D/g, '').replace(/^0+/, '')
@@ -207,38 +194,6 @@ export default function Auth({ initialMode = 'login', onBack }) {
     if (mounted.current) setLoading(false)
   }
 
-  const google = async () => {
-    if (gLoading || loading) return
-    setGLoading(true); setMsg(''); setOk(false)
-    try {
-      const { data, error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: { redirectTo: window.location.origin, skipBrowserRedirect: true, queryParams: { prompt: 'select_account' } },
-      })
-      if (error || !data || !data.url) throw new Error(error ? error.message : 'Could not start Google sign-in.')
-
-      // make sure Google is switched on, so nobody lands on a raw error page
-      try {
-        const base = new URL(data.url).origin
-        const res = await fetch(base + '/auth/v1/settings', { headers: { apikey: import.meta.env.VITE_SUPABASE_ANON_KEY } })
-        if (res.ok) {
-          const cfg = await res.json()
-          if (cfg && cfg.external && cfg.external.google === false) {
-            throw new Error('Google sign-in is not switched on for this app yet. Please use your email and password.')
-          }
-        }
-      } catch (e) {
-        if (e && String(e.message).startsWith('Google sign-in is not')) throw e
-        if (!navigator.onLine) throw new Error('You are offline. Check your connection and try again.')
-      }
-
-      window.location.assign(data.url)
-    } catch (e) {
-      setMsg(e.message || 'Could not start Google sign-in.')
-      setGLoading(false)
-    }
-  }
-
   const forgot = async () => {
     if (!EMAIL_RE.test(email.trim())) { setOk(false); return setMsg('Enter your email above first.') }
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin })
@@ -260,35 +215,33 @@ export default function Auth({ initialMode = 'login', onBack }) {
   ]
 
   const hero = !isSignup
-    ? ['Welcome back', 'Log in to report waste and follow it until it is cleared.']
+    ? ['Welcome back', 'Log in to report waste, track collection progress, and support your neighborhood.']
     : step === 1
-      ? ['Create your account', 'Join EcoTrack and report waste in your neighbourhood.']
+      ? ['Create your account', 'Join EcoTrack to start reporting waste and tracking community collection.']
       : ['Choose a password', 'Keep your account and your reports safe.']
   const heroBack = isSignup && step === 2
     ? () => { setStep(1); setErrors({}); setMsg('') }
     : onBack
 
+  const linkStyle = { color: '#14532D' }
+
   return (
     <div className="min-h-[100dvh] flex flex-col bg-forest">
-      <AuthHero title={hero[0]} text={hero[1]} onBack={heroBack} />
+      <AuthHero title={hero[0]} text={hero[1]} onBack={heroBack} tone={isSignup ? 'white' : 'mint'} logoDark={isSignup} />
 
-      <div className="flex-1 bg-green-50 -mt-7 rounded-t-[28px] relative z-10 px-6 pt-5"
-        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 24px)' }}>
-        <div className="max-w-sm mx-auto">
+      <div className="flex-1 flex flex-col -mt-7 rounded-t-[28px] relative z-10 px-5 pt-5"
+        style={{ background: '#F8FAF8', paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 20px)' }}>
+        <div className="max-w-sm mx-auto w-full flex-1 flex flex-col">
           <SegTabs label="Account" tabs={[['login', 'Log in'], ['signup', 'Sign up']]} value={mode} onChange={goMode} />
 
-          <form onSubmit={submit} noValidate className="mt-5 space-y-4">
+          <form onSubmit={submit} noValidate className="mt-4 space-y-4">
             {isSignup && (
-              <div className="flex items-center gap-3">
-                <span className="w-8 h-8 rounded-full bg-green-700 text-white text-sm font-bold flex items-center justify-center shrink-0">{step}</span>
-                <div className="flex-1">
-                  <p className="text-xs font-semibold text-muted mb-1.5">
-                    Step {step} of 2 · {step === 1 ? 'About you' : 'Your password'}
-                  </p>
-                  <div className="flex gap-1.5">
-                    {[1, 2].map((i) => (
-                      <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= step ? 'bg-green-700' : 'bg-gray-200'}`} />
-                    ))}
+              <div className="flex items-center gap-3 rounded-2xl bg-white border border-line p-3">
+                <span className="w-9 h-9 rounded-full bg-green-700 text-white text-sm font-bold flex items-center justify-center shrink-0">{step}</span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-[14px] text-ink">Step {step} of 2 • {step === 1 ? 'About you' : 'Your password'}</p>
+                  <div className="h-1.5 rounded-full bg-gray-200 mt-1.5 overflow-hidden">
+                    <div className="h-full rounded-full bg-green-700" style={{ width: step * 50 + '%' }} />
                   </div>
                 </div>
               </div>
@@ -296,8 +249,8 @@ export default function Auth({ initialMode = 'login', onBack }) {
 
             {!isSignup && (
               <>
-                <Field id="email" label="Email" icon={Mail} type="email" inputMode="email" autoComplete="email"
-                  autoCapitalize="none" placeholder="you@example.com" value={email} error={errors.email}
+                <Field id="email" label="Email Address" icon={Mail} type="email" inputMode="email" autoComplete="email"
+                  autoCapitalize="none" placeholder="e.g. tunde@gmail.com" value={email} error={errors.email}
                   onChange={(e) => setEmail(e.target.value)} />
                 <div>
                   <Field id="password" label="Password" icon={Lock} type={show ? 'text' : 'password'}
@@ -305,7 +258,7 @@ export default function Auth({ initialMode = 'login', onBack }) {
                     onChange={(e) => setPassword(e.target.value)}
                     right={<EyeButton shown={show} onClick={() => setShow(!show)} />} />
                   <div className="text-right mt-1">
-                    <button type="button" onClick={forgot} className="text-sm font-semibold text-green-800 min-h-[40px] px-1">
+                    <button type="button" onClick={forgot} className="text-[15px] font-semibold min-h-[44px] px-1" style={linkStyle}>
                       Forgot password?
                     </button>
                   </div>
@@ -325,14 +278,14 @@ export default function Auth({ initialMode = 'login', onBack }) {
                   autoCapitalize="none" placeholder="you@example.com" value={email} error={errors.email}
                   onChange={(e) => setEmail(e.target.value)} />
                 <div>
-                  <label htmlFor="phone" className="block text-[13px] font-semibold text-ink mb-1.5">Phone number</label>
+                  <label htmlFor="phone" className="block text-[15px] font-semibold text-ink mb-1.5">Phone number</label>
                   <div className="flex gap-2">
-                    <select className="field !w-28 !px-2 shrink-0" value={dial} aria-label="Country code"
-                      onChange={(e) => setDial(e.target.value)}>
-                      {COUNTRIES.map(([c, d]) => <option key={c} value={d}>{c} {d}</option>)}
+                    <select className="field !w-[8.6rem] !px-2 shrink-0" value={cc} aria-label="Country code"
+                      onChange={(e) => setCc(e.target.value)}>
+                      {COUNTRIES.map(([c, d]) => <option key={c} value={c}>{flag(c)} {c} {d}</option>)}
                     </select>
-                    <div className="relative flex-1">
-                      <Phone size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
+                    <div className="relative flex-1 min-w-0">
+                      <Phone size={19} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
                       <input id="phone" className="field !pl-11" type="tel" inputMode="tel" autoComplete="tel-national"
                         placeholder="0801 234 5678" value={phone} aria-invalid={!!errors.phone}
                         style={errors.phone ? { borderColor: '#C62828' } : undefined}
@@ -385,31 +338,32 @@ export default function Auth({ initialMode = 'login', onBack }) {
               </div>
             )}
 
-            <button disabled={loading} className="btn btn-pill btn-primary btn-block">
+            <button disabled={loading} className="btn btn-block"
+              style={{ background: '#14532D', color: '#fff', minHeight: 54, fontSize: 17 }}>
               {loading && <Loader2 size={18} className="animate-spin" />}
-              {loading ? 'Please wait' : !isSignup ? 'Log in' : step === 1 ? 'Continue' : 'Create account'}
-              {!loading && <ArrowRight size={18} />}
+              {loading ? 'Please wait' : !isSignup ? 'Log In' : step === 1 ? 'Continue' : 'Create account'}
+              {!loading && <ArrowRight size={19} />}
             </button>
           </form>
 
-          {!isSignup && (
-            <div className="mt-4 space-y-4">
-              <div className="flex items-center gap-3 text-xs text-muted" aria-hidden="true">
-                <span className="flex-1 h-px bg-line" />or<span className="flex-1 h-px bg-line" />
-              </div>
-              <button type="button" onClick={google} disabled={gLoading || loading}
-                className="btn btn-pill btn-block"
-                style={{ background: '#fff', color: '#13231C', border: '2px solid #0B6B34', minHeight: 52 }}>
-                {gLoading ? <Loader2 size={18} className="animate-spin" /> : <GoogleG />}
-                {gLoading ? 'Opening Google' : 'Continue with Google'}
+          <div className="mt-auto pt-6 text-center space-y-2">
+            <p className="text-xs text-muted">
+              By continuing you agree to our{' '}
+              <a href="/terms.html" target="_blank" rel="noreferrer" className="font-semibold underline" style={linkStyle}>Terms of Use</a>
+              {' '}and{' '}
+              <a href="/privacy.html" target="_blank" rel="noreferrer" className="font-semibold underline" style={linkStyle}>Privacy Policy</a>.
+            </p>
+            <p className="text-[15px] text-ink">
+              {isSignup ? 'Already have an account? ' : 'New to EcoTrack? '}
+              <button type="button" onClick={() => goMode(isSignup ? 'login' : 'signup')}
+                className="font-semibold min-h-[44px] px-1" style={{ color: '#1B7F47' }}>
+                {isSignup ? 'Log in' : 'Sign up'}
               </button>
-            </div>
-          )}
-
-
-          <p className="flex items-center justify-center gap-1.5 text-xs text-muted mt-6">
-            <Leaf size={14} className="text-green-700" /> Cleaner neighbourhoods, one report at a time.
-          </p>
+            </p>
+            <p className="flex items-center justify-center gap-2 text-[14px] text-ink">
+              <Sprout size={18} className="text-green-700 shrink-0" /> Join your neighbors making {AREA} cleaner.
+            </p>
+          </div>
         </div>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { LogOut, ChevronRight, ArrowLeft, User, Lock, Recycle, HelpCircle, Mail, Phone, AtSign, Camera, Loader2 } from 'lucide-react'
+import { LogOut, ChevronRight, ArrowLeft, User, Lock, Recycle, HelpCircle, Mail, Phone, AtSign, Camera, Loader2, ShieldCheck, FileText } from 'lucide-react'
 import { supabase } from './supabaseClient'
 import { compressImage } from './compressImage'
 import { COUNTRIES, splitPhone, checkPhone } from './phone'
@@ -56,7 +56,7 @@ function Row({ icon: Icon, label, value, onClick, href }) {
     </>
   )
   return href
-    ? <a href={href} className={cls}>{inner}</a>
+    ? <a href={href} className={cls} {...(href.startsWith('/') ? { target: '_blank', rel: 'noreferrer' } : {})}>{inner}</a>
     : <button type="button" onClick={onClick} className={cls}>{inner}</button>
 }
 
@@ -342,6 +342,8 @@ export default function Profile({ profile, email, onSaved }) {
         <Row icon={Lock} label="Change password" onClick={() => setView('password')} />
         <Row icon={Recycle} label="Waste sorting guide" onClick={() => setView('guide')} />
         <Row icon={HelpCircle} label="FAQ" onClick={() => setView('faq')} />
+        <Row icon={ShieldCheck} label="Privacy policy" href="/privacy.html" />
+        <Row icon={FileText} label="Terms of use" href="/terms.html" />
         <Row icon={Mail} label="Contact us" href={`mailto:${CONTACT_EMAIL}?subject=EcoTrack%20support`} />
       </div>
 

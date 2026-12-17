@@ -3,8 +3,8 @@ import { Camera, MapPin, Truck, ShieldCheck, ArrowRight, Globe, ChevronDown, Che
 import { supabase } from './supabaseClient'
 import Logo from './Logo'
 import Sheet from './Sheet'
+import { AREA } from './config'
 
-const AREA = 'Ogbomosho'
 
 const COUNTRIES = [
   ['NG', 'Nigeria', '+234'], ['GH', 'Ghana', '+233'], ['KE', 'Kenya', '+254'], ['ZA', 'South Africa', '+27'],
@@ -157,6 +157,12 @@ export default function Welcome({ onStart, onLogin }) {
             Log In to Your Account <ArrowRight size={21} />
           </button>
         </div>
+
+        <p className="px-6 pt-4 text-center text-xs" style={{ color: '#4B5B53' }}>
+          By continuing you agree to our{' '}
+          <a href="/terms.html" target="_blank" rel="noreferrer" className="inline-block py-1 font-semibold underline" style={{ color: '#14532D' }}>Terms of Use</a>{' '}and{' '}
+          <a href="/privacy.html" target="_blank" rel="noreferrer" className="inline-block py-1 font-semibold underline" style={{ color: '#14532D' }}>Privacy Policy</a>.
+        </p>
 
         <div className="mt-auto pt-6">
           <div className="flex items-center justify-between gap-3 px-5 py-4"
