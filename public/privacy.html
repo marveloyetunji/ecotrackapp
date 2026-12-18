@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy | EcoTrack</title>
+<meta name="description" content="How EcoTrack collects, uses and protects your personal data.">
+<meta name="theme-color" content="#14532D">
+<style>
+:root{--forest:#14532D;--green:#118542;--ink:#13231C;--muted:#4B5B53;--line:#DCE6DF;--page:#F6F8F5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{background:var(--forest);padding:16px 20px}
+header a{color:#fff;text-decoration:none;font-weight:800;font-size:20px;letter-spacing:-.01em}
+main{max-width:760px;margin:0 auto;padding:22px 20px 56px}
+h1{font-size:28px;line-height:1.2;margin:6px 0 4px}
+h2{font-size:20px;margin:30px 0 8px;color:var(--forest)}
+p,li{color:#22352B}
+ul{padding-left:22px}
+li{margin:4px 0}
+a{color:var(--green)}
+.meta{color:var(--muted);font-size:14px;margin:0 0 16px}
+.box{background:#E4F1E8;border:1px solid #BFDCC9;border-radius:12px;padding:14px 16px;margin:16px 0}
+.tbl{overflow-x:auto;margin:10px 0}
+table{width:100%;min-width:520px;border-collapse:collapse;font-size:15px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#EAF2EC}
+footer{border-top:1px solid var(--line);margin-top:36px;padding-top:16px;font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header><a href="/">EcoTrack</a></header>
+<main>
+
+<h1>Privacy Policy</h1>
+<p class="meta">EcoTrack &middot; Last updated 18 December 2026</p>
+
+<div class="box"><strong>In short.</strong> EcoTrack helps residents report waste and follow it until it is collected. To do that we use your account details, your location when you report, and the photos you take. We do not sell your data, show ads, or use your data for anything except running EcoTrack.</div>
+
+<h2>1. Who we are</h2>
+<p>EcoTrack is a waste reporting and collection management app at <a href="https://ecotrack-waste.vercel.app">ecotrack-waste.vercel.app</a>. It is a final-year project run by EcoTrack Waste Reporting (&ldquo;we&rdquo;), Department of Computer Science Department of Computer Science, LAUTECH. We decide how your personal data is used, and we aim to handle it in line with the Nigeria Data Protection Act 2023. You can reach us at <a href="mailto:Kincalib@gmail.com">Kincalib@gmail.com</a>.</p>
+
+<h2>2. What we collect</h2>
+<div class="tbl"><table>
+<tr><th>What</th><th>Details</th><th>Why</th></tr>
+<tr><td>Account</td><td>Name, email address, phone number, password, role (resident, collector or admin), optional profile photo</td><td>To create your account, sign you in, and let admins reach you about a report</td></tr>
+<tr><td>Reports</td><td>Photo, exact map position, GPS accuracy, whether you moved the pin, address and landmark, waste type, quantity, description, preferred collection date and time, status history, reasons for rejecting or cancelling, rating and comment</td><td>To process and track your report</td></tr>
+<tr><td>Collector activity</td><td>Accepting or declining jobs and the reasons, start and finish times, and the photo taken when a job is completed</td><td>To record that waste was collected</td></tr>
+<tr><td>Notifications</td><td>The messages we show you about your reports or jobs</td><td>To keep you informed</td></tr>
+<tr><td>Technical</td><td>Standard server logs kept by our hosting and database providers, such as IP address and request time</td><td>Security and reliability</td></tr>
+</table></div>
+
+<h2>3. Location</h2>
+<ul>
+<li>We use your device location only when you use a feature that needs it: reporting waste, viewing nearby reports, or, for collectors, seeing distances and confirming you are near a job. Without location access you cannot send a report.</li>
+<li>When you report waste, the exact position of the report is saved with it, together with how accurate the reading was and whether you moved the pin.</li>
+<li>For collectors, the app checks your position on your own device to show distances and to confirm you are within about 100 metres before a job can be completed. We do not store a collector's position or track it over time.</li>
+<li>The blue dot on maps is drawn on your own screen and is not uploaded.</li>
+<li>To turn a position into an address, we send the position of your report to OpenStreetMap's Nominatim service and, if needed, to BigDataCloud. They return a place name and do not receive your name or account details.</li>
+<li>The nearby map shows other people's reports as approximate positions, rounded to about 100 metres, with only the waste type, status and date. It shows no photos, names or addresses.</li>
+</ul>
+
+<h2>4. Photos and camera</h2>
+<p>The camera opens only when you choose to take a photo. We store the photos you submit (report photos, completion photos and your profile photo) in our storage service. A photo's web address opens for anyone who has the exact link. We do not publish or list these links, but please do not photograph people, number plates or anything private.</p>
+
+<h2>5. Who can see your information</h2>
+<div class="tbl"><table>
+<tr><th>Who</th><th>What they can see</th></tr>
+<tr><td>You</td><td>Your own reports, notifications and profile, totals for the whole community, and approximate positions of nearby reports</td></tr>
+<tr><td>Collector</td><td>The jobs assigned to them: photo, exact position, address, description, quantity and preferred date. They cannot see your name or phone number</td></tr>
+<tr><td>Admin</td><td>All reports, the name and phone number of whoever made each report, collector details, and exports of report data</td></tr>
+<tr><td>Anyone, signed out</td><td>Only totals, such as the number of active and resolved reports</td></tr>
+</table></div>
+
+<h2>6. Service providers</h2>
+<div class="tbl"><table>
+<tr><th>Provider</th><th>What it does</th></tr>
+<tr><td>Supabase</td><td>Sign-in, database, file storage and live updates, and it sends account emails. Our project is hosted in Frankfurt, Germany</td></tr>
+<tr><td>Vercel</td><td>Hosts the app and its pages</td></tr>
+<tr><td>CARTO and OpenStreetMap</td><td>Provide map images. Your device asks them for map tiles, so they can see your IP address and the area you are viewing</td></tr>
+<tr><td>Nominatim and BigDataCloud</td><td>Turn a report position into an address</td></tr>
+<tr><td>Google Maps</td><td>Only if you tap Navigate, which opens Google Maps with the report position</td></tr>
+</table></div>
+<p>We do not sell personal data.</p>
+
+<h2>7. Data on your device</h2>
+<p>EcoTrack keeps your sign-in session, a draft of a report you are writing (for up to six hours), your country choice and a few display preferences in your browser's local storage. We do not use advertising or analytics cookies or trackers. You can clear this data in your browser settings, and you will be signed out.</p>
+
+<h2>8. How long we keep data</h2>
+<p>We keep your account and reports while your account exists, so that every report keeps a complete history. If you ask us to delete your account, we delete your profile, reports, notifications and the photos you uploaded, normally within 30 days.</p>
+
+<h2>9. Your rights and choices</h2>
+<ul>
+<li>You can see and correct your name, email, phone number and photo yourself in the Profile screen.</li>
+<li>You can ask us for a copy of your data, to correct it, to delete it, or to limit how we use it, by emailing <a href="mailto:Kincalib@gmail.com">Kincalib@gmail.com</a>. We may need to confirm it is you.</li>
+<li>You can switch off location or camera access in your phone or browser settings at any time.</li>
+<li>You can complain to the Nigeria Data Protection Commission if you think your data has been mishandled.</li>
+</ul>
+
+<h2>10. Security</h2>
+<p>Traffic to EcoTrack is encrypted with HTTPS. Passwords are handled by our authentication provider and stored in hashed form, so we cannot read them. Database rules limit what each role can read or change. No online service is perfectly secure, so please tell us if you notice a problem.</p>
+
+<h2>11. Children</h2>
+<p>EcoTrack is not for children under 13 and we do not knowingly collect their data. If you think a child has signed up, contact us and we will delete the account.</p>
+
+<h2>12. Transfers outside Nigeria</h2>
+<p>Our providers process data in Germany and in other countries. By using EcoTrack you understand that your data may be processed outside Nigeria.</p>
+
+<h2>13. Changes</h2>
+<p>If we change how we use your data, we will update this page and its date, and tell users in the app when the change is important.</p>
+
+<h2>14. Contact</h2>
+<p>EcoTrack Waste Reporting, Department of Computer Science Department of Computer Science, LAUTECH<br><a href="mailto:Kincalib@gmail.com">Kincalib@gmail.com</a></p>
+
+<footer><a href="/">Back to EcoTrack</a> &middot; <a href="/terms.html">Terms of Use</a></footer>
+</main>
+</body>
+</html>

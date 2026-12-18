@@ -6,7 +6,7 @@ const BLOB = 'M40 -107C94 -89 124 -17 96 43C68 103 -14 127 -76 97C-138 67 -140 -
 const CSS = `
 .intro{position:fixed;inset:0;z-index:3000;background:#14532D;overflow:hidden;transition:opacity .35s ease}
 .intro.leave{opacity:0;pointer-events:none}
-.intro svg{position:absolute;inset:0;width:100%;height:100%}
+.intro>svg{position:absolute;inset:0;width:100%;height:100%}
 .i-scene{animation:iOut .4s ease-in 3.4s both}
 .i-ring{transform-box:fill-box;transform-origin:center;opacity:0;animation:iRing 1.1s cubic-bezier(.2,.7,.2,1) both}
 .i-fade{opacity:0;animation:iFade .5s ease-out both}

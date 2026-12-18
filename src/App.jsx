@@ -38,7 +38,13 @@ export default function App() {
   const [tab, setTab] = useState('home')
   const [gate, setGate] = useState('welcome')
   const [intro, setIntro] = useState(() => {
-    try { return sessionStorage.getItem('intro') !== '1' } catch (e) { return false }
+    try {
+      if (new URLSearchParams(window.location.search).get('intro') === '1') return true
+      if (localStorage.getItem('introSeen') === '1') return false
+      const signedIn = Object.keys(localStorage).some((k) => k.startsWith('sb-') && k.endsWith('-auth-token'))
+      if (signedIn) { localStorage.setItem('introSeen', '1'); return false }
+      return true
+    } catch (e) { return false }
   })
   const mainRef = useRef(null)
 
@@ -76,11 +82,7 @@ export default function App() {
   }, [tab])
 
   if (intro) {
-    return (
-      <Intro
-        quick={(() => { try { return localStorage.getItem('introSeen') === '1' } catch (e) { return false } })()}
-        onDone={() => { try { sessionStorage.setItem('intro', '1'); localStorage.setItem('introSeen', '1') } catch (e) {} setIntro(false) }} />
-    )
+    return <Intro onDone={() => { try { localStorage.setItem('introSeen', '1') } catch (e) {} setIntro(false) }} />
   }
   if (recovering) return <ResetPassword onDone={() => setRecovering(false)} />
   if (!ready) return <Splash />
