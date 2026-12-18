@@ -4,6 +4,7 @@ import { supabase } from './supabaseClient'
 import { compressImage } from './compressImage'
 import { COUNTRIES, splitPhone, checkPhone } from './phone'
 import Avatar from './Avatar'
+import { roleLabel } from './roles'
 import Hero from './Hero'
 
 const CONTACT_EMAIL = 'Flameskody@gmail.com'
@@ -320,7 +321,7 @@ export default function Profile({ profile, email, onSaved }) {
           )}
           {photoMsg && <p role="alert" className="text-sm text-red-200 mt-1">{photoMsg}</p>}
           <h1 className="mt-3 text-xl font-extrabold">{profile.name || 'No name'}</h1>
-          <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/15 text-white capitalize">{profile.role}</span>
+          <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/15 text-white capitalize">{roleLabel(profile.role)}</span>
           <p className="text-sm text-white/80 mt-2">{email}</p>
           <p className="text-sm text-white/70">{profile.phone || 'No phone number added'}</p>
         </div>

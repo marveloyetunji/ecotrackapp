@@ -36,7 +36,7 @@ function Current({ j, pos, onOpen, onChanged }) {
           </p>
           <p className="text-[15px] text-ink mt-1">{j.description || j.address}</p>
           {j.description && <p className="text-[13px] text-muted truncate">{j.address}</p>}
-          <p className="text-[13px] text-muted mt-1.5">Verified citizen report • {ago(j.created_at)}</p>
+          <p className="text-[13px] text-muted mt-1.5">Verified resident report • {ago(j.created_at)}</p>
         </div>
         <Thumb j={j} size={78} />
       </button>

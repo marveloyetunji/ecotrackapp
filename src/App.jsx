@@ -22,6 +22,7 @@ import NearbyMap from './NearbyMap'
 import Schedule from './Schedule'
 import Intro from './Intro'
 import Welcome from './Welcome'
+import { roleLabel } from './roles'
 
 const TABS = {
   citizen: [['home', Home, 'Home'], ['schedule', CalendarDays, 'Schedule'], ['report', Plus, 'Report', true], ['history', ClipboardList, 'Activity/History'], ['profile', User, 'Profile']],
@@ -100,7 +101,7 @@ export default function App() {
       <header className="app-header">
         <Logo size={28} />
         <span className="font-display font-extrabold text-[17px] tracking-tight">EcoTrack</span>
-        <span className="role-chip" data-role={role}>{role}</span>
+        <span className="role-chip" data-role={role}>{roleLabel(role)}</span>
         <Bell userId={session.user.id} onOpen={() => setTab('alerts')} />
       </header>
 

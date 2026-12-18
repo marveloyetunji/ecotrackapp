@@ -90,9 +90,9 @@ export default function Users() {
             <select className={`field !w-auto !min-h-[40px] !py-1.5 !pl-3 !pr-2 !rounded-full !border-0 text-sm font-semibold ${ROLE[u.role] || ''}`}
               aria-label={`Role for ${u.name || 'user'}`} value={u.role} disabled={u.id === me}
               onChange={(e) => setRole(u.id, e.target.value)}>
-              <option value="citizen">citizen</option>
-              <option value="collector">collector</option>
-              <option value="admin">admin</option>
+              <option value="citizen">Resident</option>
+              <option value="collector">Collector</option>
+              <option value="admin">Admin</option>
             </select>
           </div>
         ))}

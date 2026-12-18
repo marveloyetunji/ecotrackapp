@@ -55,7 +55,7 @@ erDiagram
 | `id` | Primary key, references `auth.users`, deleted with the user |
 | `name`, `avatar_url` | Display name and profile photo URL |
 | `phone` | International format, checked against `^\+[0-9]{8,15}$` |
-| `role` | `citizen` (default), `collector` or `admin` |
+| `role` | `citizen` (default), `collector` or `admin`. The app shows `citizen` as Resident |
 | `created_at` | |
 
 ### `reports`
